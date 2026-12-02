@@ -195,7 +195,7 @@
         <div class="meta">
           <div><strong class="num">7일 무료 체험</strong>자동 결제 없음</div>
           <div><strong>오프라인 교육</strong>회차당 소수 정원</div>
-          <div><strong>참석자 전용 혜택</strong>체험 연장 + 동반자 이용권</div>
+          <div><strong>교육 참석 혜택</strong>무료 체험 7일 연장</div>
         </div>
       </div>
       <div class="chart-card" aria-hidden="true">
@@ -344,7 +344,6 @@
 
           <div class="field" data-f="companion">
             <span class="q-title">4. 교육에 함께 오고 싶은 분이 있나요?<span class="req">*</span></span>
-            <p class="hint show" id="companionPerk"></p>
             <div class="chips">
               <label class="chip"><input type="radio" name="companion" value="0"><span>혼자 갈게요</span></label>
               <label class="chip"><input type="radio" name="companion" value="1"><span>1명과 함께</span></label>
@@ -395,8 +394,6 @@
 
 <footer>
   <div class="wrap">
-    <p id="companyLine"></p>
-    <p>개인정보 문의: <span id="privacyContact"></span></p>
     <p>본 서비스와 교육은 투자 판단을 돕는 정보 제공이며, 투자 권유나 수익을 보장하지 않습니다. 투자 판단의 책임은 투자자 본인에게 있습니다.</p>
   </div>
 </footer>
@@ -406,8 +403,6 @@
 const CONFIG = {
   TRIAL_URL: "https://example.com/youthmeta-trial",   // 유스메타 차트 7일 무료 체험 사이트 주소
   SUBMIT_URL: "https://script.google.com/macros/s/AKfycbwIQuX7fTDVtBjcjH-f3tRDYmiw9lY9lwxNiB9b0oP1tb7JWHFjdjAChTfapU83zVxz9w/exec",                                // 구글 Apps Script 웹앱 주소 (apps-script.gs 참고). 비우면 이 기기에만 저장
-  COMPANY: "YouthMeta · 대표 ○○○ · 사업자등록번호 000-00-00000",
-  PRIVACY_CONTACT: "privacy@example.com",
   RETENTION: "동의일로부터 1년 또는 동의 철회 시까지",
   EVENT: "2026 AI x SOFTWAVE",
 
@@ -427,26 +422,22 @@ const CONFIG = {
     {label: "뉴스가 많아 정리가 안 된다", part: "4부"},
     {label: "차트 볼 시간이 없다", part: "2부"}
   ],
-  PERK_COMPANION: "함께 오시는 분께도 7일 무료 이용권을 드려요",
   SESSIONS: [   // id는 바꾸지 말고, 날짜·장소·정원만 수정
     {id: "S1", start: "2026-12-05T14:00:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30},
     {id: "S2", start: "2026-12-07T19:30:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30},
     {id: "S3", start: "2026-12-08T19:30:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30}
   ],
-  PERK_EXTEND: "체험 7일 추가 연장",
+  PERK_EXTEND: "무료 체험 7일 추가 연장",
   MARKETING_GIFT: "동의 시 교육 자료(PDF)와 신규 기능 소식을 보내 드려요"
 };
 /* ========================================================================== */
 
 const $ = id => document.getElementById(id);
-$('companyLine').textContent = CONFIG.COMPANY;
-$('privacyContact').textContent = CONFIG.PRIVACY_CONTACT;
 $('retention').textContent = CONFIG.RETENTION;
 $('mkGift').textContent = CONFIG.MARKETING_GIFT;
 $('journeyEdu').textContent = `${CONFIG.EDU_TITLE}. 소수 정원으로 화면을 같이 보며 배웁니다.`;
-$('perkLine').innerHTML = `<b>교육 참석자 전용 혜택</b><br>${CONFIG.PERK_EXTEND} + ${CONFIG.PERK_COMPANION}`;
+$('perkLine').innerHTML = `<b>교육 참석자 전용 혜택</b><br>교육에 참석하시면 ${CONFIG.PERK_EXTEND}`;
 $('topicBox').innerHTML = `<b>${CONFIG.EDU_TITLE}</b><ul>${CONFIG.EDU_PARTS.map(p => `<li>${p.part} · ${p.title}</li>`).join('')}</ul>`;
-$('companionPerk').textContent = '🎁 ' + CONFIG.PERK_COMPANION;
 $('painChips').innerHTML = CONFIG.PAINS.map(p => `<label class="chip"><input type="checkbox" name="pain" value="${p.label}"><span>${p.label}</span></label>`).join('');
 const partsFor = pains => [...new Set(pains.map(l => CONFIG.PAINS.find(p => p.label === l)?.part).filter(Boolean))].sort()
   .map(part => CONFIG.EDU_PARTS.find(p => p.part === part)).filter(Boolean);
@@ -615,7 +606,7 @@ function showDone(r, sess){
   $('trialBtn').href = url.toString();
 
   const today = r.intent === '교육 듣고 바로';
-  const perks = `<ul class="perks"><li>${CONFIG.PERK_EXTEND}</li>${r.companion ? `<li>${CONFIG.PERK_COMPANION}</li>` : ''}${today ? '<li>교육 현장에서 바로 구독을 시작할 수 있게 도와드려요</li>' : ''}</ul>`;
+  const perks = `<ul class="perks"><li>${CONFIG.PERK_EXTEND}</li>${today ? '<li>교육 현장에서 바로 구독을 시작할 수 있게 도와드려요</li>' : ''}</ul>`;
   const mineParts = partsFor(r.pain.split(', '));
   const mine = `<div class="mine"><b>${r.name}님 고민, 이 시간에 해결해요</b><ul>${mineParts.map(p => `<li>${p.part} · ${p.title}</li>`).join('')}</ul></div>`;
   const who = r.companion === 1 ? '1분' : '분들';
