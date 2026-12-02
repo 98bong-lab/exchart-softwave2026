@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EX차트 | 2026 AI x SOFTWAVE 부스 · 고야차트 7일 무료 + 오프라인 교육</title>
-<meta name="description" content="2026 AI x SOFTWAVE 코엑스 A홀 EX차트 부스. 고야차트 7일 무료 체험과 오프라인 활용 교육 좌석을 지금 예약하세요.">
+<title>YouthMeta | 2026 AI x SOFTWAVE 부스 · 차트 7일 무료이용권 + 오프라인 교육</title>
+<meta name="description" content="2026 AI x SOFTWAVE 코엑스 A홀 YouthMeta 부스. 차트 7일 무료이용권과 오프라인 활용 교육 좌석을 지금 예약하세요.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   :root{
-    --bg:#0b0f17; --panel:#121826; --panel2:#182033; --line:#243049;
-    --text:#e8edf6; --muted:#8a96ad; --up:#20c997; --down:#ff5c6c; --accent:#ffb020;
+    --bg:#0e0d0b; --panel:#1a1814; --panel2:#24211b; --line:#3a352b;
+    --text:#f3efe6; --muted:#a8a091; --up:#f2b544; --down:#ff5c6c; --accent:#ffb020;
     --radius:16px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -20,7 +20,7 @@
   .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
   .num{font-variant-numeric:tabular-nums}
 
-  .bar{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{position:sticky;top:0;z-index:10;background:rgba(14,13,11,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
   .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
   .logo b{color:var(--up)}
@@ -52,7 +52,11 @@
   section{padding:56px 0}
   .sec-title{font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
   .sec-sub{color:var(--muted);margin-bottom:28px}
-  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .features{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .feat p.hl{color:var(--up);font-weight:600;margin-bottom:4px}
+  .press{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;background:var(--panel)}
+  .press span{color:var(--muted);font-size:14px;flex-basis:100%}
+  .press b{font-size:20px;letter-spacing:-.01em;color:var(--text)}
   .feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
   .feat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);margin-bottom:14px;font-size:20px}
   .feat h3{font-size:18px;margin-bottom:6px}
@@ -71,7 +75,7 @@
   .perk b{color:var(--accent)}
 
   /* form */
-  .apply{background:linear-gradient(180deg,transparent,rgba(32,201,151,.05))}
+  .apply{background:linear-gradient(180deg,transparent,rgba(242,181,68,.05))}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;max-width:660px;margin:0 auto}
   .steps{display:flex;gap:8px;margin-bottom:22px}
   .steps span{flex:1;height:4px;border-radius:4px;background:var(--line)}
@@ -90,9 +94,15 @@
   .field.invalid input[type=text],.field.invalid input[type=tel],.field.invalid input[type=email]{border-color:var(--down)}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{position:relative}
+  .field .chip{margin-bottom:0}
+  .hint{display:none;margin-top:10px;font-size:14px;color:var(--up);background:rgba(242,181,68,.08);border-radius:10px;padding:10px 12px}
+  .hint.show{display:block}
+  .q-title + .hint.show{margin:0 0 10px}
+  .seat-card .mine{margin-top:12px;padding-top:12px;border-top:1px solid rgba(242,181,68,.3);font-size:14px}
+  .seat-card .mine li{margin-left:18px}
   .chip input{position:absolute;opacity:0;pointer-events:none}
   .chip span{display:inline-block;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px;cursor:pointer;user-select:none;background:var(--bg)}
-  .chip input:checked+span{border-color:var(--up);background:rgba(32,201,151,.12);color:var(--up);font-weight:600}
+  .chip input:checked+span{border-color:var(--up);background:rgba(242,181,68,.12);color:var(--up);font-weight:600}
   .chip input:focus-visible+span{outline:2px solid var(--up)}
 
   /* session picker */
@@ -106,7 +116,7 @@
   .sess .seats b{display:block;font-size:18px;color:var(--up)}
   .sess .seats.low b{color:var(--accent)}
   .sess .seats.full b{color:var(--down)}
-  .sess input:checked+.box{border-color:var(--up);background:rgba(32,201,151,.08);box-shadow:0 0 0 1px var(--up)}
+  .sess input:checked+.box{border-color:var(--up);background:rgba(242,181,68,.08);box-shadow:0 0 0 1px var(--up)}
   .sess input:focus-visible+.box{outline:2px solid var(--up)}
   .sess.undecided .box{grid-template-columns:1fr}
   .topic{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:14px;color:var(--muted)}
@@ -129,7 +139,7 @@
 
   /* done */
   .done{text-align:center}
-  .check{width:72px;height:72px;border-radius:50%;background:rgba(32,201,151,.15);display:grid;place-items:center;margin:0 auto 16px;font-size:34px;color:var(--up)}
+  .check{width:72px;height:72px;border-radius:50%;background:rgba(242,181,68,.15);display:grid;place-items:center;margin:0 auto 16px;font-size:34px;color:var(--up)}
   .done > p{color:var(--muted)}
   .done .big{margin-top:20px;width:100%;font-size:18px;padding:18px}
   .seat-card{margin-top:18px;text-align:left;border:1px solid var(--accent);border-radius:14px;padding:16px 18px;background:rgba(255,176,32,.06)}
@@ -166,7 +176,7 @@
 
 <header class="bar">
   <div class="wrap">
-    <div class="logo">EX<b>차트</b></div>
+    <div class="logo">YOUTH <b>META</b></div>
     <a href="#apply" class="btn btn-primary btn-sm">무료 체험 + 교육 신청</a>
   </div>
 </header>
@@ -176,8 +186,8 @@
     <div class="wrap">
       <div>
         <div class="badge"><i></i>2026 AI x SOFTWAVE · 코엑스 A홀 부스 이벤트</div>
-        <h1>고야차트 <em>7일 무료</em>,<br>오프라인 교육으로<br>제대로 써보세요</h1>
-        <p class="lead">부스 방문 고객 한정. 무료 체험을 시작하고, 체험 기간 안에 열리는 소수 정예 활용 교육 좌석까지 지금 바로 잡으세요.</p>
+        <h1><em>10년치 데이터</em>가 포착하는<br>직관적인 매매 시그널</h1>
+        <p class="lead">부스 방문 고객 한정, 차트 <b style="color:var(--up)">7일 무료 이용권</b>. 체험 기간 안에 열리는 소수 정예 오프라인 교육 좌석까지 지금 바로 잡으세요.</p>
         <div class="cta-row">
           <a href="#apply" class="btn btn-primary">1분 만에 신청하기</a>
           <a href="#journey" class="btn btn-ghost">진행 방식 보기</a>
@@ -185,12 +195,12 @@
         <div class="meta">
           <div><strong class="num">7일 무료 체험</strong>자동 결제 없음</div>
           <div><strong>오프라인 교육</strong>회차당 소수 정원</div>
-          <div><strong>참석자 전용 혜택</strong>체험 연장 + 구독 할인</div>
+          <div><strong>참석자 전용 혜택</strong>체험 연장 + 동반자 이용권</div>
         </div>
       </div>
       <div class="chart-card" aria-hidden="true">
         <div class="chart-head">
-          <div><div class="sym">EX · LIVE</div><div class="chg num" id="chg">+0.00%</div></div>
+          <div><div class="sym">SIGNAL</div><div class="chg num" id="chg">+0.00%</div></div>
           <div class="px num" id="px">0</div>
         </div>
         <svg id="candles" viewBox="0 0 400 240" preserveAspectRatio="none"></svg>
@@ -200,12 +210,17 @@
 
   <section id="features">
     <div class="wrap">
-      <h2 class="sec-title">왜 EX차트인가</h2>
-      <p class="sec-sub">주식, 코인, 토큰증권까지. 한 화면에서 보고, 빠르게 판단합니다.</p>
+      <h2 class="sec-title">시장의 흐름을 읽는 네 가지 도구</h2>
+      <p class="sec-sub">초보자부터 전문가까지, 크립토 시장을 한눈에 보고 빠르게 판단합니다.</p>
       <div class="features">
-        <div class="feat"><div class="ic">📈</div><h3>멀티 자산 통합 차트</h3><p>국내외 주식과 가상자산을 한 화면에서 비교하고, 원하는 레이아웃으로 저장합니다.</p></div>
-        <div class="feat"><div class="ic">🤖</div><h3>AI 패턴 시그널</h3><p>추세 전환, 거래량 급증 같은 주요 패턴을 차트 위에 바로 표시해 놓치는 구간을 줄입니다.</p></div>
-        <div class="feat"><div class="ic">⚡</div><h3>실시간 알림</h3><p>가격·지표 조건을 걸어 두면 PC와 모바일로 즉시 알려 드립니다.</p></div>
+        <div class="feat"><div class="ic">📊</div><h3>6가지 전략 차트</h3><p class="hl">투자 성향에 맞춘 전략</p><p>초보자부터 전문가까지 폭넓게 활용할 수 있는 차트를 제공합니다.</p></div>
+        <div class="feat"><div class="ic">📰</div><h3>AI 뉴스 브리핑</h3><p class="hl">크립토 시장의 핵심 뷰포인트</p><p>주요 뉴스와 시장 흐름, 핵심 인사이트를 한눈에 확인하고 하루의 시장을 빠르게 파악합니다.</p></div>
+        <div class="feat"><div class="ic">🔔</div><h3>실시간 알람 서비스</h3><p class="hl">핵심 매매 시그널을 놓치지 않게</p><p>차트와 알람 앱이 연동되어 상승·하락 시그널을 실시간으로 확인합니다. 플레이스토어·앱스토어 지원.</p></div>
+        <div class="feat"><div class="ic">🧭</div><h3>블록체인 내비게이션</h3><p class="hl">시장의 흐름을 읽는 나침반</p><p>대규모 거래 자금의 유입·유출과 청산 구간을 분석해 누구나 이해할 수 있는 시그널로 안내합니다.</p></div>
+      </div>
+      <div class="press">
+        <span>국내 언론사 시황 기사에 유스메타 차트 활용 중</span>
+        <b>서울경제</b><b>한국경제</b><b>BLOCKCHAIN TODAY</b>
       </div>
     </div>
   </section>
@@ -215,9 +230,9 @@
       <h2 class="sec-title">이렇게 진행됩니다</h2>
       <p class="sec-sub">혼자 써보는 것보다, 배우고 써보면 차이가 확실합니다.</p>
       <div class="journey">
-        <div class="jstep"><div class="day">오늘 · 부스</div><h3>무료 체험 시작</h3><p>신청 즉시 고야차트 전 기능을 7일 동안 사용할 수 있습니다.</p></div>
+        <div class="jstep"><div class="day">오늘 · 부스</div><h3>무료 체험 시작</h3><p>신청 즉시 차트 전 기능을 7일 동안 사용할 수 있습니다.</p></div>
         <div class="jstep hl"><div class="day">체험 기간 중</div><h3>오프라인 활용 교육</h3><p id="journeyEdu"></p></div>
-        <div class="jstep"><div class="day">교육 후</div><h3>내 방식대로 계속</h3><p>마음에 들면 참석자 전용 혜택가로 구독을 이어가세요.</p></div>
+        <div class="jstep"><div class="day">교육 후</div><h3>내 방식대로 계속</h3><p>배운 그대로 내 매매에 쓰고, 마음에 들면 구독으로 이어가세요.</p></div>
       </div>
       <div class="perk"><div class="ic">🎁</div><div id="perkLine"></div></div>
     </div>
@@ -257,16 +272,20 @@
             <label><input type="checkbox" id="agree"> <span><b>[필수]</b> 개인정보 수집·이용에 동의합니다.</span></label>
             <details><summary>내용 보기</summary>
               <table>
-                <tr><td>수집 항목</td><td>이름, 휴대폰 번호, 이메일, 소속/직함(선택), 교육 신청 회차, 설문 응답</td></tr>
-                <tr><td>이용 목적</td><td>무료 체험 제공, 신청한 교육 일정 안내 및 운영, 이벤트 기념품 지급, 문의 응대</td></tr>
+                <tr><td>수집 주체</td><td>YouthMeta</td></tr>
+                <tr><td>수집 항목</td><td>이름, 연락처, 이메일 주소, 소속/직함(선택), 교육 신청 회차, 설문 응답</td></tr>
+                <tr><td>이용 목적</td><td>7일 무료 이용권 제공, 신청한 교육 일정 안내 및 운영, 행사 안내, 고객 상담</td></tr>
                 <tr><td>보유 기간</td><td id="retention"></td></tr>
               </table>
-              <p style="margin-top:6px">동의를 거부할 수 있으나, 거부 시 무료 체험·교육 신청이 제한됩니다.</p>
+              <p style="margin-top:6px">귀하는 동의를 거부할 권리가 있습니다. 다만 거부 시 무료 이용권·교육 신청이 제한됩니다.</p>
             </details>
             <div class="err">필수 동의 항목에 체크해 주세요.</div>
           </div>
           <div class="consent mk">
-            <label><input type="checkbox" id="marketing"> <span><b>[선택]</b> 광고성 정보(혜택·이벤트) 문자/이메일 수신에 동의합니다.<span class="gift" id="mkGift"></span></span></label>
+            <label><input type="checkbox" id="marketing"> <span><b>[선택]</b> 마케팅 활용 및 광고성 정보 수신에 동의합니다.<span class="gift" id="mkGift"></span></span></label>
+            <details><summary>내용 보기</summary>
+              <p>YouthMeta는 서비스·신규 서비스 안내, 이벤트 및 프로모션 정보를 유선, 문자메시지(SMS/LMS), 이메일로 제공할 수 있습니다. 동의하지 않아도 이벤트 참여와 서비스 이용에는 제한이 없으며, 동의 후에도 언제든지 수신 동의를 철회할 수 있습니다.</p>
+            </details>
           </div>
 
           <div class="actions"><button type="submit" class="btn btn-primary">다음: 교육 좌석 선택</button></div>
@@ -276,7 +295,7 @@
         <form id="step2" class="hidden" novalidate>
           <div class="step-label">STEP 2 / 4</div>
           <h2>오프라인 교육 좌석 선택</h2>
-          <p class="desc">체험 기간 안에 열리는 교육입니다. 참석하시면 체험 연장과 구독 할인을 드립니다.</p>
+          <p class="desc">체험 기간 안에 열리는 교육입니다. 참석하시면 무료 체험을 7일 더 연장해 드립니다.</p>
           <div class="topic" id="topicBox"></div>
           <div class="field" data-f="session">
             <div class="sessions" id="sessionList"></div>
@@ -291,22 +310,18 @@
         <!-- STEP 3: 설문 -->
         <form id="step3" class="hidden" novalidate>
           <div class="step-label">STEP 3 / 4</div>
-          <h2>짧은 설문 <span class="opt">(20초)</span></h2>
-          <p class="desc">교육 내용을 참석자에 맞게 준비하는 데 씁니다.</p>
+          <h2>내 고민 맞춤 교육 준비 <span class="opt">(20초)</span></h2>
+          <p class="desc">고르신 고민을 교육에서 직접 다뤄 드립니다.</p>
 
-          <div class="field" data-f="exp">
-            <span class="q-title">1. 투자 경험은 어느 정도인가요?<span class="req">*</span></span>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="exp" value="1년 미만"><span>1년 미만</span></label>
-              <label class="chip"><input type="radio" name="exp" value="1~3년"><span>1~3년</span></label>
-              <label class="chip"><input type="radio" name="exp" value="3년 이상"><span>3년 이상</span></label>
-              <label class="chip"><input type="radio" name="exp" value="업계 종사자"><span>업계 종사자</span></label>
-            </div>
-            <div class="err">하나를 선택해 주세요.</div>
+          <div class="field" data-f="pain">
+            <span class="q-title">1. 투자하면서 가장 답답한 점은? <span class="opt">(최대 2개)</span><span class="req">*</span></span>
+            <div class="chips" data-max="2" id="painChips"></div>
+            <div class="hint" id="painHint" aria-live="polite"></div>
+            <div class="err">1~2개 선택해 주세요.</div>
           </div>
 
           <div class="field" data-f="spend">
-            <span class="q-title">2. 지금 차트·투자 정보 서비스에 한 달 얼마를 쓰시나요?<span class="req">*</span></span>
+            <span class="q-title">2. 지금 차트·리딩·정보 서비스에 한 달 얼마를 쓰시나요?<span class="req">*</span></span>
             <div class="chips">
               <label class="chip"><input type="radio" name="spend" value="무료만 사용"><span>무료만 사용</span></label>
               <label class="chip"><input type="radio" name="spend" value="월 3만원 미만"><span>월 3만원 미만</span></label>
@@ -316,28 +331,36 @@
             <div class="err">하나를 선택해 주세요.</div>
           </div>
 
-          <div class="field" data-f="pain">
-            <span class="q-title">3. 가장 해결하고 싶은 고민은? <span class="opt">(최대 2개)</span><span class="req">*</span></span>
-            <div class="chips" data-max="2">
-              <label class="chip"><input type="checkbox" name="pain" value="매수·매도 타이밍"><span>매수·매도 타이밍</span></label>
-              <label class="chip"><input type="checkbox" name="pain" value="추세 판단"><span>추세 판단</span></label>
-              <label class="chip"><input type="checkbox" name="pain" value="종목 발굴"><span>종목 발굴</span></label>
-              <label class="chip"><input type="checkbox" name="pain" value="손절·리스크 관리"><span>손절·리스크 관리</span></label>
-              <label class="chip"><input type="checkbox" name="pain" value="시장 모니터링 시간 부족"><span>모니터링 시간 부족</span></label>
+          <div class="field" data-f="intent">
+            <span class="q-title">3. 써보고 마음에 들면, 구독은 언제 결정하실 것 같나요?<span class="req">*</span></span>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="intent" value="교육 듣고 바로"><span>교육 듣고 바로</span></label>
+              <label class="chip"><input type="radio" name="intent" value="체험 끝날 때쯤"><span>체험 끝날 때쯤</span></label>
+              <label class="chip"><input type="radio" name="intent" value="다른 서비스와 비교 후"><span>다른 서비스와 비교 후</span></label>
+              <label class="chip"><input type="radio" name="intent" value="아직 생각 없음"><span>아직 생각 없음</span></label>
             </div>
-            <div class="err">1~2개 선택해 주세요.</div>
+            <div class="err">하나를 선택해 주세요.</div>
           </div>
 
-          <div class="field" data-f="asset">
-            <span class="q-title">4. 주로 거래하는 자산은? <span class="opt">(복수 선택)</span><span class="req">*</span></span>
+          <div class="field" data-f="companion">
+            <span class="q-title">4. 교육에 함께 오고 싶은 분이 있나요?<span class="req">*</span></span>
+            <p class="hint show" id="companionPerk"></p>
             <div class="chips">
-              <label class="chip"><input type="checkbox" name="asset" value="국내주식"><span>국내주식</span></label>
-              <label class="chip"><input type="checkbox" name="asset" value="해외주식"><span>해외주식</span></label>
-              <label class="chip"><input type="checkbox" name="asset" value="가상자산"><span>가상자산</span></label>
-              <label class="chip"><input type="checkbox" name="asset" value="선물/옵션"><span>선물/옵션</span></label>
-              <label class="chip"><input type="checkbox" name="asset" value="토큰증권/RWA"><span>토큰증권/RWA</span></label>
+              <label class="chip"><input type="radio" name="companion" value="0"><span>혼자 갈게요</span></label>
+              <label class="chip"><input type="radio" name="companion" value="1"><span>1명과 함께</span></label>
+              <label class="chip"><input type="radio" name="companion" value="2"><span>2명 이상</span></label>
             </div>
-            <div class="err">하나 이상 선택해 주세요.</div>
+            <div class="err">하나를 선택해 주세요.</div>
+          </div>
+
+          <div class="field hidden" data-f="pref" id="prefField">
+            <span class="q-title">5. 교육에 오기 편한 시간은?<span class="req">*</span></span>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="pref" value="평일 저녁"><span>평일 저녁</span></label>
+              <label class="chip"><input type="radio" name="pref" value="주말 낮"><span>주말 낮</span></label>
+              <label class="chip"><input type="radio" name="pref" value="온라인이면 참석"><span>온라인이면 참석</span></label>
+            </div>
+            <div class="err">하나를 선택해 주세요.</div>
           </div>
 
           <div class="actions">
@@ -351,8 +374,8 @@
           <div class="check">✓</div>
           <div class="step-label">STEP 4 / 4</div>
           <h2><span id="doneName"></span>님, 신청이 완료됐습니다</h2>
-          <p>지금 바로 고야차트 7일 무료 체험을 시작하세요.</p>
-          <a id="trialBtn" class="btn btn-primary big" target="_blank" rel="noopener">고야차트 무료 체험 시작 →</a>
+          <p>지금 바로 유스메타 차트 7일 무료 체험을 시작하세요.</p>
+          <a id="trialBtn" class="btn btn-primary big" target="_blank" rel="noopener">유스메타 차트 무료 체험 시작 →</a>
 
           <div class="seat-card" id="seatCard"></div>
 
@@ -381,23 +404,37 @@
 <script>
 /* ================= 회사에서 채워 넣을 설정 (현재 값은 예시) ================= */
 const CONFIG = {
-  TRIAL_URL: "https://example.com/goya-trial",   // 고야차트 7일 무료 체험 사이트 주소
+  TRIAL_URL: "https://example.com/youthmeta-trial",   // 유스메타 차트 7일 무료 체험 사이트 주소
   SUBMIT_URL: "",                                // 구글 Apps Script 웹앱 주소 (apps-script.gs 참고). 비우면 이 기기에만 저장
-  COMPANY: "(주)회사명 · 대표 ○○○ · 사업자등록번호 000-00-00000",
+  COMPANY: "YouthMeta · 대표 ○○○ · 사업자등록번호 000-00-00000",
   PRIVACY_CONTACT: "privacy@example.com",
-  RETENTION: "교육·체험 종료 후 6개월 또는 동의 철회 시까지 (이후 즉시 파기)",
+  RETENTION: "동의일로부터 1년 또는 동의 철회 시까지",
   EVENT: "2026 AI x SOFTWAVE",
 
-  EDU_TITLE: "고야차트 실전 활용 클래스 (2시간)",
-  EDU_POINTS: ["화면 구성과 나만의 레이아웃 만들기", "AI 시그널로 추세 전환 구간 찾기", "알림 설정으로 모니터링 시간 줄이기", "Q&A · 1:1 화면 세팅 도움"],
+  EDU_TITLE: "유스메타 차트 실전 활용 클래스 (2시간)",
+  // 교육 커리큘럼: 각 부가 어떤 고민을 해결하는지 연결 (설문 1번 선택지 = PAINS)
+  EDU_PARTS: [
+    {part: "1부", short: "전략 차트", title: "6가지 전략 차트로 내 성향에 맞는 차트 고르기"},
+    {part: "2부", short: "실시간 알람", title: "실시간 알람으로 매매 시그널 놓치지 않기"},
+    {part: "3부", short: "블록체인 내비게이션", title: "블록체인 내비게이션으로 고래 자금·청산 구간 읽기"},
+    {part: "4부", short: "AI 뉴스 브리핑", title: "AI 뉴스 브리핑으로 하루 시장 5분 정리 + 1:1 화면 세팅"}
+  ],
+  PAINS: [
+    {label: "매수·매도 타이밍을 놓친다", part: "2부"},
+    {label: "추세 판단이 어렵다", part: "1부"},
+    {label: "고래·큰손 자금 흐름을 모른다", part: "3부"},
+    {label: "청산·급락이 무섭다", part: "3부"},
+    {label: "뉴스가 많아 정리가 안 된다", part: "4부"},
+    {label: "차트 볼 시간이 없다", part: "2부"}
+  ],
+  PERK_COMPANION: "함께 오시는 분께도 7일 무료 이용권을 드려요",
   SESSIONS: [   // id는 바꾸지 말고, 날짜·장소·정원만 수정
     {id: "S1", start: "2026-12-05T14:00:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30},
     {id: "S2", start: "2026-12-07T19:30:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30},
     {id: "S3", start: "2026-12-08T19:30:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30}
   ],
   PERK_EXTEND: "체험 7일 추가 연장",
-  PERK_DISCOUNT: "교육 당일 구독 시 첫 3개월 30% 할인",
-  MARKETING_GIFT: "동의 시 교육 자료(PDF)와 구독 할인 쿠폰을 보내 드려요"
+  MARKETING_GIFT: "동의 시 교육 자료(PDF)와 신규 기능 소식을 보내 드려요"
 };
 /* ========================================================================== */
 
@@ -407,8 +444,17 @@ $('privacyContact').textContent = CONFIG.PRIVACY_CONTACT;
 $('retention').textContent = CONFIG.RETENTION;
 $('mkGift').textContent = CONFIG.MARKETING_GIFT;
 $('journeyEdu').textContent = `${CONFIG.EDU_TITLE}. 소수 정원으로 화면을 같이 보며 배웁니다.`;
-$('perkLine').innerHTML = `<b>교육 참석자 전용 혜택</b><br>${CONFIG.PERK_EXTEND} + ${CONFIG.PERK_DISCOUNT}`;
-$('topicBox').innerHTML = `<b>${CONFIG.EDU_TITLE}</b><ul>${CONFIG.EDU_POINTS.map(p => `<li>${p}</li>`).join('')}</ul>`;
+$('perkLine').innerHTML = `<b>교육 참석자 전용 혜택</b><br>${CONFIG.PERK_EXTEND} + ${CONFIG.PERK_COMPANION}`;
+$('topicBox').innerHTML = `<b>${CONFIG.EDU_TITLE}</b><ul>${CONFIG.EDU_PARTS.map(p => `<li>${p.part} · ${p.title}</li>`).join('')}</ul>`;
+$('companionPerk').textContent = '🎁 ' + CONFIG.PERK_COMPANION;
+$('painChips').innerHTML = CONFIG.PAINS.map(p => `<label class="chip"><input type="checkbox" name="pain" value="${p.label}"><span>${p.label}</span></label>`).join('');
+const partsFor = pains => [...new Set(pains.map(l => CONFIG.PAINS.find(p => p.label === l)?.part).filter(Boolean))].sort()
+  .map(part => CONFIG.EDU_PARTS.find(p => p.part === part)).filter(Boolean);
+$('painChips').addEventListener('change', () => {
+  const parts = partsFor([...document.querySelectorAll('[name=pain]:checked')].map(i => i.value));
+  $('painHint').classList.toggle('show', parts.length > 0);
+  $('painHint').textContent = parts.length ? '👉 이 고민은 교육 ' + parts.map(p => `${p.part}(${p.short})`).join(', ') + '에서 직접 해결해 드려요.' : '';
+});
 
 const DOW = ['일','월','화','수','목','금','토'];
 function fmtSession(s){
@@ -432,7 +478,7 @@ function fmtSession(s){
   function draw(){
     const hi = Math.max(...data.map(d => d.h)), lo = Math.min(...data.map(d => d.l)), y = v => H - 10 - (v - lo) / (hi - lo || 1) * (H - 20);
     let s = '';
-    for (let i = 1; i < 4; i++) s += `<line x1="0" x2="${W}" y1="${H*i/4}" y2="${H*i/4}" stroke="#243049" stroke-width="1"/>`;
+    for (let i = 1; i < 4; i++) s += `<line x1="0" x2="${W}" y1="${H*i/4}" y2="${H*i/4}" stroke="#3a352b" stroke-width="1"/>`;
     data.forEach((d, i) => {
       const x = i * cw + cw / 2, col = d.c >= d.o ? '#20c997' : '#ff5c6c', top = y(Math.max(d.o, d.c)), bh = Math.max(1.5, Math.abs(y(d.o) - y(d.c)));
       s += `<line x1="${x}" x2="${x}" y1="${y(d.h)}" y2="${y(d.l)}" stroke="${col}" stroke-width="1.2"/><rect x="${x - cw*0.32}" y="${top}" width="${cw*0.64}" height="${bh}" rx="1" fill="${col}"/>`;
@@ -512,6 +558,7 @@ $('step2').addEventListener('submit', e => {
   const v = document.querySelector('[name=session]:checked')?.value;
   if (!mark('session', !!v)) return;
   state.session = v;
+  $('prefField').classList.toggle('hidden', v !== '미정');
   setStep(3);
 });
 
@@ -519,33 +566,37 @@ document.querySelectorAll('[data-max]').forEach(group => {
   const max = +group.dataset.max;
   group.addEventListener('change', e => { if (group.querySelectorAll('input:checked').length > max) e.target.checked = false; });
 });
+document.querySelectorAll('#step2, #step3').forEach(f => f.addEventListener('change', e => e.target.closest('.field')?.classList.remove('invalid')));
 const vals = n => [...document.querySelectorAll(`[name="${n}"]:checked`)].map(i => i.value);
 
-/* 관심도 점수: 구독 가능성(지출) + 교육 의향 + 경험 + 마케팅 동의 */
+/* 관심도 점수 (최대 13): 구독 시점 0~4 + 월 지출 0~4 + 교육 좌석 3/미정 1 + 동반자 1 + 광고 동의 1 */
 function scoreLead(s, a){
   let score = 0;
+  score += {"교육 듣고 바로": 4, "체험 끝날 때쯤": 3, "다른 서비스와 비교 후": 1, "아직 생각 없음": 0}[a.intent[0]] || 0;
   score += {"무료만 사용": 0, "월 3만원 미만": 2, "월 3~10만원": 3, "월 10만원 이상": 4}[a.spend[0]] || 0;
   score += s.session === '미정' ? 1 : 3;
-  score += {"1년 미만": 0, "1~3년": 1, "3년 이상": 2, "업계 종사자": 2}[a.exp[0]] || 0;
+  score += +a.companion[0] > 0 ? 1 : 0;
   score += s.marketing ? 1 : 0;
-  return {score, grade: score >= 7 ? '높음' : score >= 4 ? '보통' : '낮음'};
+  return {score, grade: score >= 9 ? '높음' : score >= 5 ? '보통' : '낮음'};
 }
 
 $('step3').addEventListener('submit', async e => {
   e.preventDefault();
-  const a = {exp: vals('exp'), spend: vals('spend'), pain: vals('pain'), asset: vals('asset')};
+  const a = {pain: vals('pain'), spend: vals('spend'), intent: vals('intent'), companion: vals('companion')};
+  if (state.session === '미정') a.pref = vals('pref');
   const ok = Object.entries(a).map(([k, v]) => mark(k, v.length > 0)).every(Boolean);
   if (!ok) { document.querySelector('#step3 .invalid')?.scrollIntoView({behavior:'smooth', block:'center'}); return; }
 
   const sess = CONFIG.SESSIONS.find(s => s.id === state.session);
   const left = sess ? sess.capacity - (seatCounts[sess.id] || 0) : 0;
   const {score, grade} = scoreLead(state, a);
-  const ticket = 'EX' + Date.now().toString(36).slice(-5).toUpperCase();
+  const ticket = 'YM' + Date.now().toString(36).slice(-5).toUpperCase();
   const record = {
     ticket, submittedAt: new Date().toISOString(), event: CONFIG.EVENT, ...state,
     sessionLabel: sess ? fmtSession(sess) : '미정',
     seatStatus: !sess ? '' : left > 0 ? '확정' : '대기',
-    exp: a.exp.join(', '), spend: a.spend.join(', '), pain: a.pain.join(', '), asset: a.asset.join(', '),
+    pain: a.pain.join(', '), painParts: partsFor(a.pain).map(p => p.part).join(', '),
+    spend: a.spend[0], intent: a.intent[0], companion: +a.companion[0], pref: (a.pref || []).join(''),
     score, grade, ref: new URLSearchParams(location.search).get('ref') || ''
   };
 
@@ -563,18 +614,26 @@ function showDone(r, sess){
   url.searchParams.set('utm_source', 'softwave2026'); url.searchParams.set('utm_medium', 'booth'); url.searchParams.set('code', r.ticket);
   $('trialBtn').href = url.toString();
 
-  const perks = `<ul class="perks"><li>${CONFIG.PERK_EXTEND}</li><li>${CONFIG.PERK_DISCOUNT}</li></ul>`;
+  const today = r.intent === '교육 듣고 바로';
+  const perks = `<ul class="perks"><li>${CONFIG.PERK_EXTEND}</li>${r.companion ? `<li>${CONFIG.PERK_COMPANION}</li>` : ''}${today ? '<li>교육 현장에서 바로 구독을 시작할 수 있게 도와드려요</li>' : ''}</ul>`;
+  const mineParts = partsFor(r.pain.split(', '));
+  const mine = `<div class="mine"><b>${r.name}님 고민, 이 시간에 해결해요</b><ul>${mineParts.map(p => `<li>${p.part} · ${p.title}</li>`).join('')}</ul></div>`;
+  const who = r.companion === 1 ? '1분' : '분들';
+  const comp = !r.companion ? '' : `<div class="where" style="margin-top:6px">${sess ? `함께 오실 ${who}의 좌석도 잡아 두었어요.` : `함께 오실 ${who}도 같이 초대해 드릴게요.`} 성함·연락처는 교육 전 문자로 여쭤볼게요.</div>`;
   if (sess) {
     const wait = r.seatStatus === '대기';
     $('seatCard').innerHTML = `<div class="lbl">${wait ? '교육 대기 신청 완료' : '교육 좌석 확정'}</div>
       <div class="when num">${fmtSession(sess)}</div><div class="where">${CONFIG.EDU_TITLE} · ${sess.place}</div>
-      ${wait ? '<div class="where" style="margin-top:6px">자리가 나면 문자로 먼저 알려 드립니다.</div>' : ''}
+      ${wait ? '<div class="where" style="margin-top:6px">자리가 나면 문자로 먼저 알려 드립니다.</div>' : ''}${comp}
+      ${mine}
       <div class="perks" style="margin-top:10px"><b>참석하면 받는 혜택</b></div>${perks}
       <button class="btn btn-ghost" id="icsBtn">📅 내 캘린더에 추가</button>`;
     $('icsBtn').onclick = () => downloadIcs(sess);
   } else {
     $('seatCard').innerHTML = `<div class="lbl">교육 일정 안내 예정</div>
-      <div class="where">새 회차가 열리면 가장 먼저 알려 드립니다. 교육에 참석하시면 아래 혜택을 드려요.</div>${perks}`;
+      <div class="where">${r.pref === '온라인이면 참석' ? '온라인 회차가 열리면' : (r.pref || '원하시는 시간') + ' 회차가 열리면'} 가장 먼저 알려 드립니다.</div>${comp}
+      ${mine}
+      <div class="perks" style="margin-top:10px"><b>참석하면 받는 혜택</b></div>${perks}`;
   }
   setStep(4);
 }
@@ -582,12 +641,12 @@ function showDone(r, sess){
 function downloadIcs(s){
   const st = new Date(s.start), en = new Date(st.getTime() + s.minutes * 60000);
   const f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//EXchart//booth//KO','BEGIN:VEVENT',
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//YouthMeta//booth//KO','BEGIN:VEVENT',
     `UID:${s.id}-${Date.now()}@exchart`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(st)}`, `DTEND:${f(en)}`,
-    `SUMMARY:${CONFIG.EDU_TITLE}`, `LOCATION:${s.place}`, `DESCRIPTION:노트북 지참 권장. 고야차트 체험 계정으로 로그인해 오세요.`,
+    `SUMMARY:${CONFIG.EDU_TITLE}`, `LOCATION:${s.place}`, `DESCRIPTION:노트북 지참 권장. 유스메타 차트 체험 계정으로 로그인해 오세요.`,
     'BEGIN:VALARM','TRIGGER:-PT3H','ACTION:DISPLAY','DESCRIPTION:교육 3시간 전','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'}));
-  a.download = 'goya-class.ics'; a.click();
+  a.download = 'youthmeta-class.ics'; a.click();
 }
 
 /* --- storage: Google Sheet + on-device backup --- */
@@ -624,7 +683,7 @@ if (ADMIN) {
     <div class="row"><button class="btn btn-sm btn-primary" id="csv">CSV 다운로드</button><button class="btn btn-sm btn-ghost" id="resync">재전송</button><button class="btn btn-sm btn-ghost" id="next">다음 손님</button></div>`;
   document.body.appendChild(box);
   $('csv').onclick = () => {
-    const cols = ['ticket','submittedAt','name','phone','email','company','marketing','session','sessionLabel','seatStatus','exp','spend','pain','asset','score','grade','staffFlag','ref','synced'];
+    const cols = ['ticket','submittedAt','name','phone','email','company','marketing','session','sessionLabel','seatStatus','pain','painParts','spend','intent','companion','pref','score','grade','staffFlag','ref','synced'];
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const csv = '﻿' + [cols.join(','), ...load().map(r => cols.map(c => esc(r[c])).join(','))].join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
