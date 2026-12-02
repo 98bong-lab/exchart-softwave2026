@@ -115,6 +115,18 @@
   .todo .ticket{margin:0 0 0 36px;border:0;padding:0;text-align:left}
   .todo #backToSurvey{margin-top:12px}
   .mail-note{color:var(--muted);font-size:13px;text-align:center;margin-top:14px}
+  /* 투자 MBTI */
+  .mb-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--up);background:rgba(242,181,68,.12);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+  .mbti-card{border:1px solid rgba(242,181,68,.5);border-radius:16px;padding:18px;margin-bottom:18px;background:linear-gradient(160deg,rgba(242,181,68,.14),rgba(242,181,68,.02))}
+  .mbti-card .lbl{font-size:13px;color:var(--up);font-weight:700}
+  .mbti-card .mb-name{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:2px 0 12px}
+  .mb-axes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+  .mb-axes div{background:var(--bg);border-radius:10px;padding:8px 0 6px}
+  .mb-axes b{display:block;font-size:22px;line-height:1.1;color:var(--up)}
+  .mb-axes small{font-size:12px;color:var(--muted)}
+  .mbti-card p{font-size:15px;margin-top:12px}
+  .mbti-card .mb-rec{margin-top:10px;padding-top:10px;border-top:1px solid rgba(242,181,68,.3);font-size:14px;color:var(--muted)}
+  .mbti-card .mb-rec b{color:var(--text)}
   /* 3. 완료 (이전) */
   .done{text-align:center}
   .check{width:64px;height:64px;border-radius:50%;background:rgba(242,181,68,.15);display:grid;place-items:center;margin:0 auto 14px;font-size:30px;color:var(--up)}
@@ -201,8 +213,9 @@
 
   <!-- 2. 설문 -->
   <form id="s2" class="hidden" novalidate>
-    <div class="ok-strip"><i>✓</i><span><b>이용권 신청 완료!</b> 짧은 질문에 답하시면 교육 좌석까지 잡아 드려요.</span></div>
+    <div class="ok-strip"><i>✓</i><span><b>이용권 신청 완료!</b> 질문에 답하시면 <b>나의 투자 MBTI</b>와 교육 좌석을 드려요.</span></div>
     <div class="q-count num" id="qCount"></div>
+    <div id="mbtiQs"></div>
 
     <div class="q" data-f="session">
       <h2>오프라인 교육,<br>어느 날로 좌석을 잡아 드릴까요?</h2>
@@ -270,6 +283,8 @@
   <div id="s3" class="hidden" aria-live="polite">
     <p class="done-top"><span id="doneName"></span>님, 이용권이 준비됐어요</p>
     <h2 class="done-h">부스에서 1분만 더!<br>지금 바로 시작해 보세요</h2>
+
+    <div class="mbti-card hidden" id="mbtiCard"></div>
 
     <ol class="todo">
       <li>
@@ -339,6 +354,37 @@ const CONFIG = {
   APP_IOS: ""        // 차트 앱 앱스토어 주소
 };
 /* ========================================================================== */
+
+/* 투자 MBTI: 4문항 × 2지선다 → 16유형. 결과는 완료 화면에서 공개(설문 완주 동기) */
+const MBTI = {
+  QS: [
+    {h: '코인을 사면<br>보통 얼마나 들고 있나요?', a: ['S', '며칠 안에 판다', '짧게 수익 내고 빠지기'], b: ['L', '몇 주~몇 달 이상', '큰 흐름을 끝까지']},
+    {h: '살지 말지 정할 때<br>먼저 보는 것은?', a: ['C', '차트 모양과 지표', '가격이 말해 준다'], b: ['N', '뉴스와 프로젝트 소식', '이유가 있어야 산다']},
+    {h: '내 코인이 갑자기 10% 급등!<br>나는?', a: ['A', '더 간다, 추가 매수', '기회는 잡아야지'], b: ['D', '일단 일부 수익 챙기기', '지키는 게 먼저']},
+    {h: '사고팔 때<br>나의 기준은?', a: ['R', '미리 정한 규칙과 손절선', '계획대로 기계처럼'], b: ['I', '그때그때 흐름과 감', '시장 분위기를 읽는다']}
+  ],
+  AXIS: {S: '단기', L: '장기', C: '차트', N: '뉴스', A: '공격', D: '방어', R: '원칙', I: '감각'},
+  TYPES: {
+    SCAR: ['🎯', '스나이퍼', '차트 신호가 뜨면 정해 둔 자리에서 짧고 과감하게 쏩니다.'],
+    SCAI: ['⚡', '번개 서퍼', '차트의 파도를 감으로 올라타는 순간 승부사입니다.'],
+    SCDR: ['🛡️', '칼손절 장인', '짧게 먹고 손절선은 반드시 지키는 단타 수비수입니다.'],
+    SCDI: ['🦊', '눈치 빠른 여우', '차트 분위기를 읽고 조금씩 치고 빠집니다.'],
+    SNAR: ['🏎️', '속보 레이서', '뉴스가 뜨면 미리 세운 시나리오대로 바로 진입합니다.'],
+    SNAI: ['🔥', '이슈 헌터', '뜨거운 이슈를 남보다 먼저 감으로 잡아냅니다.'],
+    SNDR: ['📡', '레이더 관제사', '쏟아지는 뉴스를 걸러 확실한 것만 짧게 가져갑니다.'],
+    SNDI: ['🐿️', '신중한 다람쥐', '소식에 민감하지만 작게, 조심스럽게 움직입니다.'],
+    LCAR: ['🏗️', '추세 설계자', '큰 추세를 차트로 확인하고 계획대로 크게 싣습니다.'],
+    LCAI: ['🐋', '고래 추적자', '큰돈의 흐름을 감으로 읽고 묵직하게 버팁니다.'],
+    LCDR: ['🐢', '분할매수 거북이', '차트로 구간을 정해 나눠 사고 느긋하게 기다립니다.'],
+    LCDI: ['🌳', '느긋한 정원사', '좋은 자리에 심어 두고 차분히 자라길 지켜봅니다.'],
+    LNAR: ['🧭', '내러티브 전략가', '큰 테마를 공부하고 계획대로 크게 베팅합니다.'],
+    LNAI: ['🚀', '비전 투자자', '미래를 믿고 과감하게, 오래 갑니다.'],
+    LNDR: ['📚', '가치 분석가', '펀더멘털을 따져 보고 안전하게 모아 갑니다.'],
+    LNDI: ['🏔️', '묵묵한 수행자', '믿는 코인을 조용히, 오래 들고 갑니다.']
+  },
+  // 유형 글자 → 맞춤 교육 파트 (단기=알람, 장기=내비게이션, 차트=전략 차트, 뉴스=AI 브리핑)
+  PART: {S: '2부', L: '3부', C: '1부', N: '4부'}
+};
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -401,6 +447,19 @@ $('s1').addEventListener('submit', async e => {
 });
 
 /* ---------- 2. 설문 ---------- */
+// 투자 MBTI 4문항 (설문 맨 앞, 2지선다라 빠르게 넘어감)
+$('mbtiQs').innerHTML = MBTI.QS.map((q, i) => `<div class="q" data-f="m${i}">
+  <span class="mb-tag">🔮 투자 MBTI ${i + 1}/4 · 결과는 마지막에 공개</span>
+  <h2>${q.h}</h2><div class="choices">${[q.a, q.b].map(c =>
+    `<label class="choice"><input type="radio" name="m${i}" value="${c[0]}"><span><span class="tx">${c[1]}<small>${c[2]}</small></span></span></label>`).join('')}</div></div>`).join('');
+function mbtiResult(){
+  const code = MBTI.QS.map((_, i) => vals('m' + i)[0] || '').join('');
+  if (code.length !== 4) return null;
+  const [emoji, name, desc] = MBTI.TYPES[code];
+  const parts = [MBTI.PART[code[1]], MBTI.PART[code[0]]].map(p => CONFIG.EDU_PARTS.find(x => x.part === p)).filter(Boolean);
+  return {code, emoji, name, desc, parts};
+}
+
 let seatCounts = {};
 function renderSessions(){
   const checked = document.querySelector('[name=session]:checked')?.value;
@@ -476,7 +535,8 @@ $('s2').addEventListener('submit', async e => {
     seatStatus: !sess ? '' : CONFIG.TEST ? '테스트' : left > 0 ? '확정' : '대기',
     pain: vals('pain').join(', '), painParts: partsFor(vals('pain')).map(p => p.part).join(', '),
     spend: vals('spend')[0], intent: vals('intent')[0],
-    companion: sess ? +vals('companion')[0] : 0, pref: sess ? '' : vals('pref')[0]
+    companion: sess ? +vals('companion')[0] : 0, pref: sess ? '' : vals('pref')[0],
+    mbti: mbtiText()
   });
   Object.assign(state, scoreLead(state), mailInfo(sess));
   $('qDone').disabled = true; $('qDone').textContent = '저장 중…';
@@ -487,7 +547,7 @@ $('s2').addEventListener('submit', async e => {
 });
 
 $('skip').addEventListener('click', () => {
-  Object.assign(state, {stage: '설문건너뜀'}, mailInfo(null));
+  Object.assign(state, {stage: '설문건너뜀', mbti: mbtiText()}, mailInfo(null));
   patchLocal(state.ticket, {...state, synced: false}); send({...state});
   showDone(null);
 });
@@ -502,7 +562,24 @@ function trialUrl(ticket){
 function mailInfo(sess){
   return {mail: {trialUrl: trialUrl(state.ticket), eduTitle: CONFIG.EDU_TITLE, perk: CONFIG.PERK_EXTEND,
     session: sess ? {label: fmtSession(sess), start: sess.start, minutes: sess.minutes, place: sess.place} : null,
-    appAndroid: CONFIG.APP_ANDROID, appIos: CONFIG.APP_IOS}};
+    appAndroid: CONFIG.APP_ANDROID, appIos: CONFIG.APP_IOS, mbti: mbtiMail()}};
+}
+const mbtiText = () => { const m = mbtiResult(); return m ? `${m.code} ${m.name}` : ''; };
+function mbtiMail(){
+  const m = mbtiResult();
+  return m ? {code: m.code, emoji: m.emoji, name: m.name, desc: m.desc,
+    rec: m.parts.map(p => `${p.part} ${p.short}`).join(' · ')} : null;
+}
+function renderMbti(){
+  const m = mbtiResult(), card = $('mbtiCard');
+  card.classList.toggle('hidden', !m);
+  if (!m) return;
+  card.innerHTML = `<div class="lbl">${esc(state.name)}님의 투자 MBTI</div>
+    <div class="mb-name">${m.emoji} ${esc(m.name)}</div>
+    <div class="mb-axes">${[...m.code].map(c => `<div><b>${c}</b><small>${MBTI.AXIS[c]}</small></div>`).join('')}</div>
+    <p>${esc(m.desc)}</p>
+    <div class="mb-rec">이 유형에 딱 맞는 기능: <b>${m.parts.map(p => esc(p.short)).join(' · ')}</b><br>
+    교육 ${m.parts.map(p => p.part).join('·')}에서 내 유형에 맞춰 세팅해 드려요.</div>`;
 }
 $('stores').innerHTML = (CONFIG.APP_ANDROID || CONFIG.APP_IOS)
   ? [CONFIG.APP_ANDROID && `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(CONFIG.APP_ANDROID)}">▶ 플레이스토어</a>`,
@@ -514,6 +591,7 @@ function showDone(sess){
   $('doneName').textContent = r.name;
   $('ticketNo').textContent = r.ticket;
   $('trialBtn').href = trialUrl(r.ticket);
+  renderMbti();
   const surveyed = r.stage === '설문완료';
   $('giftText').textContent = surveyed ? '확인 후 부스 기념품을 드려요.' : '짧은 질문에 답해 주시면 부스 기념품을 드려요.';
   $('backToSurvey').classList.toggle('hidden', surveyed);
@@ -588,7 +666,7 @@ if (ADMIN) {
     <div class="row"><button class="btn btn-sm btn-primary" id="csv">CSV</button><button class="btn btn-sm btn-ghost" id="resync">재전송</button><button class="btn btn-sm btn-ghost" id="nextGuest">다음 손님</button></div>`;
   document.body.appendChild(box);
   $('csv').onclick = () => {
-    const cols = ['ticket','submittedAt','stage','name','phone','email','marketing','session','sessionLabel','seatStatus','pain','painParts','spend','intent','companion','pref','score','grade','staffFlag','ref','synced'];
+    const cols = ['ticket','submittedAt','stage','name','phone','email','marketing','session','sessionLabel','seatStatus','pain','painParts','spend','intent','companion','pref','mbti','score','grade','staffFlag','ref','synced'];
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const csv = '﻿' + [cols.join(','), ...load().map(r => cols.map(c => q(r[c])).join(','))].join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
