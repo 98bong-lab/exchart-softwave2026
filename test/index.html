@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[테스트] YouthMeta | 2026 AI x SOFTWAVE 부스 · 차트 7일 무료이용권 + 오프라인 교육</title>
+<meta name="description" content="유스메타 차트 7일 무료 이용권 받기 · 2026 AI x SOFTWAVE YouthMeta 부스">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#0e0d0b; --panel:#1a1814; --line:#3a352b;
+    --text:#f3efe6; --muted:#a8a091; --up:#f2b544; --down:#ff5c6c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;padding-bottom:env(safe-area-inset-bottom)}
+  a{color:inherit}
+  .num{font-variant-numeric:tabular-nums}
+  .hidden{display:none !important}
+  .test-bar{background:#ff5c6c;color:#fff;text-align:center;font-size:13px;font-weight:700;padding:8px 12px}
+
+  .bar{border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .bar .in{max-width:520px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .logo b{color:var(--up)}
+  .bar small{color:var(--muted);font-size:12px}
+
+  main{max-width:520px;margin:0 auto;padding:28px 20px 40px}
+
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:14px;min-height:56px;padding:0 20px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;transition:transform .15s,opacity .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--up);color:#1a1306}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn-sm{min-height:40px;font-size:14px;border-radius:10px;width:auto;padding:0 14px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .link{display:block;margin:16px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+  /* 1. 이용권 받기 */
+  .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--up);border:1px solid rgba(242,181,68,.4);border-radius:999px;padding:4px 12px;margin-bottom:14px}
+  h1{font-size:30px;line-height:1.3;letter-spacing:-.03em;font-weight:800}
+  h1 em{font-style:normal;color:var(--up)}
+  .sub{color:var(--muted);font-size:16px;margin:8px 0 26px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+  input[type=text],input[type=tel],input[type=email]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;height:54px;padding:0 16px;color:var(--text);font:inherit;font-size:17px}
+  input:focus{outline:2px solid var(--up);outline-offset:1px;border-color:transparent}
+  .err{color:var(--down);font-size:13px;margin-top:6px;display:none}
+  .invalid .err{display:block}
+  .invalid input[type=text],.invalid input[type=tel],.invalid input[type=email]{border-color:var(--down)}
+
+  .agree{margin:22px 0 20px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .agree .row{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+  .agree .row + .row,.agree .row + .detail{border-top:1px solid var(--line)}
+  .agree .all{background:var(--panel);font-weight:700;font-size:16px}
+  .agree input{width:22px;height:22px;accent-color:var(--up);flex:none}
+  .agree .t{flex:1;font-size:15px}
+  .agree .t b{font-weight:600}
+  .agree .t small{display:block;color:var(--muted);font-size:13px}
+  .agree .more{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;flex:none}
+  .agree .detail{padding:12px 16px;font-size:13px;color:var(--muted);background:var(--panel)}
+  .agree .detail dt{color:var(--text);font-weight:600;margin-top:6px}
+  .agree .detail dt:first-child{margin-top:0}
+  .agree.invalid{border-color:var(--down)}
+  .agree-err{color:var(--down);font-size:13px;margin:-12px 0 16px;display:none}
+  .agree-err.show{display:block}
+
+  .about{margin-top:34px;border-top:1px solid var(--line);padding-top:18px;font-size:14px;color:var(--muted)}
+  .about summary{cursor:pointer;color:var(--text);font-weight:600;font-size:15px;list-style:none}
+  .about summary::-webkit-details-marker{display:none}
+  .about summary::after{content:" ▾";color:var(--muted)}
+  .about ul{list-style:none;margin-top:12px;display:grid;gap:10px}
+  .about li b{color:var(--text);display:block}
+  .about .press{margin-top:12px}
+
+  /* 2. 설문 */
+  .ok-strip{display:flex;gap:10px;align-items:center;background:rgba(242,181,68,.1);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:26px}
+  .ok-strip i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--up);color:#1a1306;display:grid;place-items:center;font-weight:800;flex:none}
+  .q-count{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .q{display:none}
+  .q.on{display:block}
+  .q h2{font-size:23px;line-height:1.4;letter-spacing:-.02em}
+  .q-sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .choices{display:grid;gap:10px;margin-top:18px}
+  .choice{position:relative;display:block;cursor:pointer}
+  .choice input{position:absolute;opacity:0;pointer-events:none}
+  .choice > span{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:16px;transition:border-color .15s,background .15s}
+  .choice .tx{flex:1}
+  .choice .tx small{display:block;color:var(--muted);font-size:13px}
+  .choice .side{font-size:13px;color:var(--muted);text-align:right}
+  .choice .side b{color:var(--up)}
+  .choice > span::after{content:"";width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+  .choice input[type=checkbox] + span::after{border-radius:6px}
+  .choice input:checked + span{border-color:var(--up);background:rgba(242,181,68,.08);font-weight:600}
+  .choice input:checked + span::after{border-color:var(--up);background:var(--up) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='%231a1306' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+  .choice input:focus-visible + span{outline:2px solid var(--up);outline-offset:2px}
+  .hint{display:none;margin-top:12px;font-size:14px;color:var(--up);background:rgba(242,181,68,.08);border-radius:10px;padding:10px 12px}
+  .hint.show{display:block}
+  .perk-note{margin-top:12px;font-size:14px;color:var(--up)}
+  .nav{display:flex;gap:10px;margin-top:24px}
+  .nav .btn-ghost{flex:0 0 96px}
+
+  /* 3. 완료 체크리스트 */
+  .done-top{color:var(--up);font-weight:700;font-size:15px}
+  .done-h{font-size:25px;line-height:1.35;letter-spacing:-.02em;margin:4px 0 20px}
+  .todo{list-style:none;display:grid;gap:12px}
+  .todo li{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+  .todo-h{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+  .todo .n{width:26px;height:26px;border-radius:50%;background:var(--up);color:#1a1306;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+  .todo p{color:var(--muted);font-size:14px;margin:4px 0 12px 36px}
+  .todo .btn{min-height:50px;font-size:16px}
+  .stores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stores .btn{font-size:15px}
+  .stores .wait{grid-column:1/-1;color:var(--muted);font-size:14px;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:12px}
+  .todo .ticket{margin:0 0 0 36px;border:0;padding:0;text-align:left}
+  .todo #backToSurvey{margin-top:12px}
+  .mail-note{color:var(--muted);font-size:13px;text-align:center;margin-top:14px}
+  /* 3. 완료 (이전) */
+  .done{text-align:center}
+  .check{width:64px;height:64px;border-radius:50%;background:rgba(242,181,68,.15);display:grid;place-items:center;margin:0 auto 14px;font-size:30px;color:var(--up)}
+  .done h2{font-size:24px;letter-spacing:-.02em}
+  .done > p{color:var(--muted);margin:4px 0 20px}
+  .seat-card{margin-top:18px;text-align:left;border:1px solid rgba(242,181,68,.5);border-radius:14px;padding:16px 18px;background:rgba(242,181,68,.06);font-size:14px}
+  .seat-card .lbl{font-size:13px;color:var(--up);font-weight:700}
+  .seat-card .when{font-size:19px;font-weight:800;margin:2px 0}
+  .seat-card .where{color:var(--muted)}
+  .seat-card .mine{margin-top:12px;padding-top:12px;border-top:1px solid rgba(242,181,68,.3)}
+  .seat-card li{margin-left:18px}
+  .seat-card .perk{margin-top:10px;color:var(--up)}
+  .seat-card .btn{margin-top:12px;min-height:46px;font-size:15px}
+  .ticket{margin-top:18px;border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:14px;color:var(--muted)}
+  .ticket b{color:var(--up);font-size:18px;letter-spacing:.08em}
+
+  footer{max-width:520px;margin:0 auto;padding:20px 20px 40px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+
+  .admin{position:fixed;right:12px;bottom:12px;background:#24211b;border:1px solid var(--up);border-radius:14px;padding:12px;font-size:13px;z-index:20;max-width:290px}
+  .admin b{color:var(--up)}
+  .admin .row,.staff-flag .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+  .staff-flag{margin-top:14px;border:1px solid var(--up);border-radius:12px;padding:12px;font-size:14px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="test-bar hidden" id="testBar">진행자 테스트 버전 · 실제 신청으로 잡히지 않아요 (좌석 차감 없음)</div>
+<header class="bar"><div class="in">
+  <div class="logo">YOUTH <b>META</b></div>
+  <small>2026 AI x SOFTWAVE 부스</small>
+</div></header>
+
+<main>
+  <!-- 1. 이용권 받기 (연락처 + 동의) -->
+  <form id="s1" novalidate>
+    <span class="tag">부스 방문 고객 전용</span>
+    <h1>유스메타 차트<br><em>7일 무료 이용권</em> 받기</h1>
+    <p class="sub">이름과 연락처만 남기시면 바로 드려요.</p>
+
+    <div class="field" data-f="name">
+      <label for="name">성명</label>
+      <input type="text" id="name" autocomplete="name" placeholder="홍길동" maxlength="30">
+      <div class="err">성명을 입력해 주세요.</div>
+    </div>
+    <div class="field" data-f="phone">
+      <label for="phone">연락처</label>
+      <input type="tel" id="phone" autocomplete="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13">
+      <div class="err">휴대폰 번호를 정확히 입력해 주세요.</div>
+    </div>
+    <div class="field" data-f="email">
+      <label for="email">이메일</label>
+      <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="name@example.com" maxlength="80">
+      <div class="err">이메일을 정확히 입력해 주세요.</div>
+    </div>
+
+    <div class="agree" id="agreeBox">
+      <label class="row all"><input type="checkbox" id="agreeAll"><span class="t">모두 동의합니다</span></label>
+      <label class="row"><input type="checkbox" id="agree"><span class="t"><b>[필수]</b> 개인정보 수집·이용 동의</span><button type="button" class="more" data-more="d1">보기</button></label>
+      <div class="detail hidden" id="d1"><dl>
+        <dt>수집·이용 목적</dt><dd>7일 무료 이용권 제공, 오프라인 교육 안내 및 운영, 행사 안내, 고객 상담</dd>
+        <dt>수집 항목</dt><dd>성명, 연락처, 이메일, 설문 응답</dd>
+        <dt>보유 및 이용 기간</dt><dd id="retention"></dd>
+        <dt>동의 거부 권리</dt><dd>동의를 거부할 수 있으나, 거부 시 무료 이용권을 받으실 수 없습니다.</dd>
+      </dl></div>
+      <label class="row"><input type="checkbox" id="marketing"><span class="t"><b>[선택]</b> 광고성 정보 수신 동의<small>신규 기능·이벤트 소식을 문자·이메일로 받기</small></span><button type="button" class="more" data-more="d2">보기</button></label>
+      <div class="detail hidden" id="d2">YouthMeta는 서비스, 이벤트, 프로모션 및 기타 마케팅 관련 정보를 유선, 문자메시지(SMS/LMS) 및 이메일로 제공할 수 있습니다. 동의하지 않아도 이벤트 참여와 서비스 이용에 제한이 없으며, 언제든지 수신 동의를 철회할 수 있습니다.</div>
+    </div>
+    <p class="agree-err" id="agreeErr">[필수] 개인정보 수집·이용에 동의해 주세요.</p>
+
+    <button type="submit" class="btn btn-primary" id="s1Btn">무료 이용권 받기</button>
+
+    <details class="about">
+      <summary>유스메타 차트는?</summary>
+      <ul>
+        <li><b>6가지 전략 차트</b>투자 성향에 맞춰 초보자부터 전문가까지</li>
+        <li><b>AI 뉴스 브리핑</b>크립토 시장의 핵심 뉴스와 흐름을 한눈에</li>
+        <li><b>실시간 알람</b>상승·하락 시그널을 앱으로 바로 (플레이스토어·앱스토어)</li>
+        <li><b>블록체인 내비게이션</b>대규모 자금 유입·유출과 청산 구간 분석</li>
+      </ul>
+      <p class="press">서울경제 · 한국경제 · 블록체인투데이 시황 기사에 활용 중</p>
+    </details>
+  </form>
+
+  <!-- 2. 설문 -->
+  <form id="s2" class="hidden" novalidate>
+    <div class="ok-strip"><i>✓</i><span><b>이용권 신청 완료!</b> 짧은 질문에 답하시면 교육 좌석까지 잡아 드려요.</span></div>
+    <div class="q-count num" id="qCount"></div>
+
+    <div class="q" data-f="session">
+      <h2>오프라인 교육,<br>어느 날로 좌석을 잡아 드릴까요?</h2>
+      <p class="q-sub" id="eduTitle"></p>
+      <div class="choices" id="sessionList"></div>
+      <p class="perk-note" id="perkNote"></p>
+    </div>
+
+    <div class="q" data-f="pain">
+      <h2>투자하면서 가장 답답한 점은?</h2>
+      <p class="q-sub">최대 2개까지 골라 주세요</p>
+      <div class="choices" data-max="2" id="painList"></div>
+      <div class="hint" id="painHint" aria-live="polite"></div>
+    </div>
+
+    <div class="q" data-f="spend">
+      <h2>차트·정보 서비스에<br>한 달 얼마를 쓰시나요?</h2>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="spend" value="무료만 사용"><span><span class="tx">무료만 사용</span></span></label>
+        <label class="choice"><input type="radio" name="spend" value="월 3만원 미만"><span><span class="tx">월 3만원 미만</span></span></label>
+        <label class="choice"><input type="radio" name="spend" value="월 3~10만원"><span><span class="tx">월 3~10만원</span></span></label>
+        <label class="choice"><input type="radio" name="spend" value="월 10만원 이상"><span><span class="tx">월 10만원 이상</span></span></label>
+      </div>
+    </div>
+
+    <div class="q" data-f="intent">
+      <h2>마음에 들면<br>구독은 언제 정하실 것 같나요?</h2>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="intent" value="교육 듣고 바로"><span><span class="tx">교육 듣고 바로</span></span></label>
+        <label class="choice"><input type="radio" name="intent" value="체험 끝날 때쯤"><span><span class="tx">체험 끝날 때쯤</span></span></label>
+        <label class="choice"><input type="radio" name="intent" value="다른 서비스와 비교 후"><span><span class="tx">다른 서비스와 비교 후</span></span></label>
+        <label class="choice"><input type="radio" name="intent" value="아직 생각 없음"><span><span class="tx">아직 생각 없음</span></span></label>
+      </div>
+    </div>
+
+    <div class="q" data-f="companion">
+      <h2>교육에 함께 올 분이 있나요?</h2>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="companion" value="0"><span><span class="tx">혼자 갈게요</span></span></label>
+        <label class="choice"><input type="radio" name="companion" value="1"><span><span class="tx">1명과 함께</span></span></label>
+        <label class="choice"><input type="radio" name="companion" value="2"><span><span class="tx">2명 이상</span></span></label>
+      </div>
+    </div>
+
+    <div class="q" data-f="pref" data-skip="1">
+      <h2>교육에 오기 편한 시간은?</h2>
+      <p class="q-sub">새 회차가 열리면 먼저 알려 드릴게요</p>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="pref" value="평일 저녁"><span><span class="tx">평일 저녁</span></span></label>
+        <label class="choice"><input type="radio" name="pref" value="주말 낮"><span><span class="tx">주말 낮</span></span></label>
+        <label class="choice"><input type="radio" name="pref" value="온라인이면 참석"><span><span class="tx">온라인이면 참석</span></span></label>
+      </div>
+    </div>
+
+    <p class="err" id="qErr" style="text-align:center;margin-top:14px"></p>
+    <div class="nav">
+      <button type="button" class="btn btn-ghost" id="qPrev">이전</button>
+      <button type="button" class="btn btn-primary" id="qNext">다음</button>
+      <button type="submit" class="btn btn-primary hidden" id="qDone">완료하고 이용권 받기</button>
+    </div>
+    <button type="button" class="link" id="skip">질문 건너뛰고 이용권 바로 받기</button>
+  </form>
+
+  <!-- 3. 완료: 지금 시작하기 체크리스트 -->
+  <div id="s3" class="hidden" aria-live="polite">
+    <p class="done-top"><span id="doneName"></span>님, 이용권이 준비됐어요</p>
+    <h2 class="done-h">부스에서 1분만 더!<br>지금 바로 시작해 보세요</h2>
+
+    <ol class="todo">
+      <li>
+        <div class="todo-h"><span class="n">1</span>유스메타 차트 가입하기</div>
+        <p>7일 무료 이용권이 자동으로 적용돼요.</p>
+        <a id="trialBtn" class="btn btn-primary" target="_blank" rel="noopener">가입하고 시작하기 →</a>
+      </li>
+      <li>
+        <div class="todo-h"><span class="n">2</span>알람 앱 설치하기</div>
+        <p>매매 시그널을 휴대폰 알림으로 받아야 7일 체험이 제대로 됩니다.</p>
+        <div class="stores" id="stores"></div>
+      </li>
+      <li id="giftStep">
+        <div class="todo-h"><span class="n">3</span>직원에게 이 화면 보여 주기</div>
+        <p id="giftText"></p>
+        <div class="ticket">신청 번호 <b class="num" id="ticketNo"></b></div>
+        <button type="button" class="btn btn-ghost hidden" id="backToSurvey">질문 마저 하고 기념품 받기</button>
+      </li>
+    </ol>
+
+    <div class="seat-card" id="seatCard"></div>
+    <p class="mail-note" id="mailNote"></p>
+
+    <div class="staff-flag hidden" id="staffFlag">
+      <b>직원용</b> · 상담 후 관심도 표시
+      <div class="row">
+        <button class="btn btn-sm btn-primary" data-flag="높음">관심 높음</button>
+        <button class="btn btn-sm btn-ghost" data-flag="보통">보통</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>본 서비스와 교육은 투자 판단을 돕는 정보 제공이며, 투자 권유나 수익을 보장하지 않습니다. 투자 판단의 책임은 투자자 본인에게 있습니다.</footer>
+
+<script>
+/* ================= 설정 (교육 일정·체험 주소는 현재 예시 값) ================= */
+const CONFIG = {
+  TRIAL_URL: "https://example.com/youthmeta-trial",   // 유스메타 차트 7일 무료 체험 사이트 주소
+  SUBMIT_URL: "https://script.google.com/macros/s/AKfycbwIQuX7fTDVtBjcjH-f3tRDYmiw9lY9lwxNiB9b0oP1tb7JWHFjdjAChTfapU83zVxz9w/exec",
+  RETENTION: "동의일로부터 1년 또는 동의 철회 시까지",
+  EVENT: "2026 AI x SOFTWAVE",
+
+  EDU_TITLE: "유스메타 차트 실전 활용 클래스 (2시간)",
+  EDU_PARTS: [
+    {part: "1부", short: "전략 차트", title: "6가지 전략 차트로 내 성향에 맞는 차트 고르기"},
+    {part: "2부", short: "실시간 알람", title: "실시간 알람으로 매매 시그널 놓치지 않기"},
+    {part: "3부", short: "블록체인 내비게이션", title: "블록체인 내비게이션으로 고래 자금·청산 구간 읽기"},
+    {part: "4부", short: "AI 뉴스 브리핑", title: "AI 뉴스 브리핑으로 하루 시장 5분 정리 + 1:1 화면 세팅"}
+  ],
+  PAINS: [
+    {label: "매수·매도 타이밍을 놓친다", part: "2부"},
+    {label: "추세 판단이 어렵다", part: "1부"},
+    {label: "고래·큰손 자금 흐름을 모른다", part: "3부"},
+    {label: "청산·급락이 무섭다", part: "3부"},
+    {label: "뉴스가 많아 정리가 안 된다", part: "4부"},
+    {label: "차트 볼 시간이 없다", part: "2부"}
+  ],
+  SESSIONS: [   // id는 바꾸지 말고, 날짜·장소·정원만 수정
+    {id: "S1", start: "2026-12-05T14:00:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30},
+    {id: "S2", start: "2026-12-07T19:30:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30},
+    {id: "S3", start: "2026-12-08T19:30:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30}
+  ],
+  PERK_EXTEND: "무료 체험 7일 추가 연장",
+  TEST: true,        // true면 진행자 테스트용: 시트에 "진행자테스트"로 표시, 좌석 차감 없음
+  APP_ANDROID: "",   // 알람 앱 플레이스토어 주소 (비우면 "직원이 도와드려요" 표시)
+  APP_IOS: ""        // 알람 앱 앱스토어 주소
+};
+/* ========================================================================== */
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params = new URLSearchParams(location.search);
+const ADMIN = params.get('admin') === '1';
+
+$('retention').textContent = CONFIG.RETENTION;
+if (CONFIG.TEST) $('testBar').classList.remove('hidden');
+$('eduTitle').textContent = CONFIG.EDU_TITLE;
+$('perkNote').textContent = '🎁 교육에 참석하시면 ' + CONFIG.PERK_EXTEND;
+
+const DOW = ['일','월','화','수','목','금','토'];
+function fmtSession(s){
+  const kst = x => new Date(x.getTime() + 9 * 3600000);
+  const a = kst(new Date(s.start)), b = kst(new Date(new Date(s.start).getTime() + s.minutes * 60000));
+  const hm = x => `${String(x.getUTCHours()).padStart(2,'0')}:${String(x.getUTCMinutes()).padStart(2,'0')}`;
+  return `${a.getUTCMonth()+1}월 ${a.getUTCDate()}일(${DOW[a.getUTCDay()]}) ${hm(a)}~${hm(b)}`;
+}
+
+/* ---------- 1. 이용권 받기 ---------- */
+const state = {};
+const mark = (f, ok) => { document.querySelector(`#s1 [data-f="${f}"]`).classList.toggle('invalid', !ok); return ok; };
+
+$('phone').addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0,3)}-${d.slice(3)}` : `${d.slice(0,3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+});
+['name','phone','email'].forEach(id => $(id).addEventListener('input', () => $(id).closest('.field').classList.remove('invalid')));
+
+function syncAll(){ $('agreeAll').checked = $('agree').checked && $('marketing').checked; }
+$('agreeAll').addEventListener('change', e => { $('agree').checked = $('marketing').checked = e.target.checked; agreeOk(); });
+['agree','marketing'].forEach(id => $(id).addEventListener('change', () => { syncAll(); agreeOk(); }));
+function agreeOk(){ const ok = $('agree').checked; $('agreeBox').classList.toggle('invalid', false); $('agreeErr').classList.remove('show'); return ok; }
+document.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', e => {
+  e.preventDefault(); const d = $(b.dataset.more); d.classList.toggle('hidden'); b.textContent = d.classList.contains('hidden') ? '보기' : '닫기';
+}));
+
+$('s1').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('name').value.trim(), phone = $('phone').value.trim(), email = $('email').value.trim();
+  const ok = [
+    mark('name', name.length >= 2),
+    mark('phone', /^01[016789]-\d{3,4}-\d{4}$/.test(phone)),
+    mark('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
+  ].every(Boolean);
+  const agreed = $('agree').checked;
+  $('agreeBox').classList.toggle('invalid', !agreed); $('agreeErr').classList.toggle('show', !agreed);
+  if (!ok) { document.querySelector('#s1 .invalid input')?.focus(); return; }
+  if (!agreed) { $('agreeBox').scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
+
+  Object.assign(state, {
+    ticket: 'YM' + Date.now().toString(36).slice(-5).toUpperCase(),
+    submittedAt: new Date().toISOString(), event: CONFIG.EVENT,
+    name, phone, email, agree: true, marketing: $('marketing').checked,
+    ref: CONFIG.TEST ? '진행자테스트' : (params.get('ref') || ''), stage: '동의완료'
+  });
+  // 연락처는 지금 바로 저장 (설문을 안 해도 리드는 남도록)
+  saveLocal({...state}); send({...state});
+  show('s2'); showQ(0);
+});
+
+/* ---------- 2. 설문 ---------- */
+let seatCounts = {};
+function renderSessions(){
+  const checked = document.querySelector('[name=session]:checked')?.value;
+  $('sessionList').innerHTML = CONFIG.SESSIONS.map(s => {
+    const left = Math.max(0, s.capacity - (seatCounts[s.id] || 0));
+    return `<label class="choice"><input type="radio" name="session" value="${s.id}"${checked === s.id ? ' checked' : ''}>
+      <span><span class="tx num">${fmtSession(s)}<small>${esc(s.place)}</small></span>
+      <span class="side">${left === 0 ? '<b>마감</b><br>대기 신청' : `남은 자리<br><b class="num">${left}석</b>`}</span></span></label>`;
+  }).join('') + `<label class="choice"><input type="radio" name="session" value="미정"${checked === '미정' ? ' checked' : ''}>
+      <span><span class="tx">아직 모르겠어요<small>다음 회차가 열리면 알려 주세요</small></span></span></label>`;
+}
+renderSessions();
+(async () => {
+  if (!CONFIG.SUBMIT_URL) return;
+  try { const j = await (await fetch(CONFIG.SUBMIT_URL + '?action=seats')).json(); if (j.ok) { seatCounts = j.seats || {}; renderSessions(); } } catch {}
+})();
+
+$('painList').innerHTML = CONFIG.PAINS.map(p => `<label class="choice"><input type="checkbox" name="pain" value="${esc(p.label)}"><span><span class="tx">${esc(p.label)}</span></span></label>`).join('');
+const partsFor = pains => [...new Set(pains.map(l => CONFIG.PAINS.find(p => p.label === l)?.part).filter(Boolean))].sort()
+  .map(part => CONFIG.EDU_PARTS.find(p => p.part === part)).filter(Boolean);
+$('painList').addEventListener('change', e => {
+  if ($('painList').querySelectorAll('input:checked').length > 2) e.target.checked = false;
+  const parts = partsFor(vals('pain'));
+  $('painHint').classList.toggle('show', parts.length > 0);
+  $('painHint').textContent = parts.length ? '👉 교육 ' + parts.map(p => `${p.part}(${p.short})`).join(', ') + '에서 직접 해결해 드려요.' : '';
+});
+
+const vals = n => [...document.querySelectorAll(`[name="${n}"]:checked`)].map(i => i.value);
+let qi = 0;
+const qs = () => [...document.querySelectorAll('#s2 .q')].filter(q => !q.dataset.skip);
+function showQ(i){
+  // 교육 회차에 따라 마지막 질문이 바뀜: 회차 선택 → 동반 인원 / 미정 → 편한 시간
+  const undecided = vals('session')[0] === '미정';
+  document.querySelector('[data-f=companion]').dataset.skip = undecided ? '1' : '';
+  document.querySelector('[data-f=pref]').dataset.skip = undecided ? '' : '1';
+  const list = qs(); qi = Math.max(0, Math.min(i, list.length - 1));
+  document.querySelectorAll('#s2 .q').forEach(q => q.classList.toggle('on', q === list[qi]));
+  $('qCount').textContent = `질문 ${qi + 1} / ${list.length}`;
+  $('qErr').textContent = '';
+  const last = qi === list.length - 1;
+  $('qNext').classList.toggle('hidden', last); $('qDone').classList.toggle('hidden', !last);
+  if ($('s2').getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+}
+const answered = q => q.querySelectorAll('input:checked').length > 0;
+function needAnswer(){ $('qErr').textContent = '답을 하나 골라 주세요.'; $('qErr').style.display = 'block'; }
+$('qNext').addEventListener('click', () => answered(qs()[qi]) ? showQ(qi + 1) : needAnswer());
+$('qPrev').addEventListener('click', () => qi > 0 ? showQ(qi - 1) : show('s1'));
+$('s2').addEventListener('change', e => {
+  $('qErr').style.display = 'none';
+  if (e.target.type === 'radio' && qi < qs().length - 1) setTimeout(() => showQ(qi + 1), 250);
+});
+
+/* 관심도 점수 (최대 13): 구독 시점 0~4 + 월 지출 0~4 + 교육 좌석 3/미정 1 + 동반자 1 + 광고 동의 1 */
+function scoreLead(s){
+  let score = 0;
+  score += {"교육 듣고 바로": 4, "체험 끝날 때쯤": 3, "다른 서비스와 비교 후": 1, "아직 생각 없음": 0}[s.intent] || 0;
+  score += {"무료만 사용": 0, "월 3만원 미만": 2, "월 3~10만원": 3, "월 10만원 이상": 4}[s.spend] || 0;
+  score += !s.session ? 0 : s.session === '미정' ? 1 : 3;
+  score += s.companion > 0 ? 1 : 0;
+  score += s.marketing ? 1 : 0;
+  return {score, grade: score >= 9 ? '높음' : score >= 5 ? '보통' : '낮음'};
+}
+
+$('s2').addEventListener('submit', async e => {
+  e.preventDefault();
+  const bad = qs().findIndex(q => !answered(q));
+  if (bad >= 0) { showQ(bad); needAnswer(); return; }
+  const session = vals('session')[0], sess = CONFIG.SESSIONS.find(s => s.id === session);
+  const left = sess ? sess.capacity - (seatCounts[sess.id] || 0) : 0;
+  Object.assign(state, {
+    stage: '설문완료', session,
+    sessionLabel: sess ? fmtSession(sess) : '미정',
+    seatStatus: !sess ? '' : CONFIG.TEST ? '테스트' : left > 0 ? '확정' : '대기',
+    pain: vals('pain').join(', '), painParts: partsFor(vals('pain')).map(p => p.part).join(', '),
+    spend: vals('spend')[0], intent: vals('intent')[0],
+    companion: sess ? +vals('companion')[0] : 0, pref: sess ? '' : vals('pref')[0]
+  });
+  Object.assign(state, scoreLead(state), mailInfo(sess));
+  $('qDone').disabled = true; $('qDone').textContent = '저장 중…';
+  patchLocal(state.ticket, {...state, synced: false});
+  await send({...state});
+  $('qDone').disabled = false; $('qDone').textContent = '완료하고 이용권 받기';
+  showDone(sess);
+});
+
+$('skip').addEventListener('click', () => {
+  Object.assign(state, {stage: '설문건너뜀'}, mailInfo(null));
+  patchLocal(state.ticket, {...state, synced: false}); send({...state});
+  showDone(null);
+});
+
+/* ---------- 3. 완료 ---------- */
+// 확인 메일에 쓸 정보 (시트 열로 저장되지는 않음)
+function trialUrl(ticket){
+  const url = new URL(CONFIG.TRIAL_URL, location.href);
+  url.searchParams.set('utm_source', 'softwave2026'); url.searchParams.set('utm_medium', 'booth'); url.searchParams.set('code', ticket);
+  return url.toString();
+}
+function mailInfo(sess){
+  return {mail: {trialUrl: trialUrl(state.ticket), eduTitle: CONFIG.EDU_TITLE, perk: CONFIG.PERK_EXTEND,
+    session: sess ? {label: fmtSession(sess), start: sess.start, minutes: sess.minutes, place: sess.place} : null,
+    appAndroid: CONFIG.APP_ANDROID, appIos: CONFIG.APP_IOS}};
+}
+$('stores').innerHTML = (CONFIG.APP_ANDROID || CONFIG.APP_IOS)
+  ? [CONFIG.APP_ANDROID && `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(CONFIG.APP_ANDROID)}">▶ 플레이스토어</a>`,
+     CONFIG.APP_IOS && `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(CONFIG.APP_IOS)}"> 앱스토어</a>`].filter(Boolean).join('')
+  : '<div class="wait">설치는 부스 직원이 바로 도와드려요</div>';
+$('backToSurvey').addEventListener('click', () => { show('s2'); showQ(0); });
+function showDone(sess){
+  const r = state;
+  $('doneName').textContent = r.name;
+  $('ticketNo').textContent = r.ticket;
+  $('trialBtn').href = trialUrl(r.ticket);
+  const surveyed = r.stage === '설문완료';
+  $('giftText').textContent = surveyed ? '확인 후 부스 기념품을 드려요.' : '짧은 질문에 답해 주시면 부스 기념품을 드려요.';
+  $('backToSurvey').classList.toggle('hidden', surveyed);
+  $('mailNote').textContent = `${r.email} 으로 이용권 링크${sess ? '와 교육 일정' : ''}을 보내 드릴게요.`;
+
+  const parts = r.pain ? partsFor(r.pain.split(', ')) : [];
+  const mine = parts.length ? `<div class="mine"><b>${esc(r.name)}님 고민, 이 시간에 해결해요</b><ul>${parts.map(p => `<li>${p.part} · ${esc(p.title)}</li>`).join('')}</ul></div>` : '';
+  const perk = `<p class="perk">🎁 교육에 참석하시면 ${CONFIG.PERK_EXTEND}${r.intent === '교육 듣고 바로' ? '<br>현장에서 바로 구독을 시작할 수 있게 도와드려요' : ''}</p>`;
+  const comp = r.companion ? `<p class="where" style="margin-top:6px">함께 오실 ${r.companion === 1 ? '1분' : '분들'}의 좌석도 잡아 두었어요. 성함은 교육 전 문자로 여쭤볼게요.</p>` : '';
+  if (sess) {
+    const wait = r.seatStatus === '대기';
+    $('seatCard').innerHTML = `<div class="lbl">${wait ? '교육 대기 신청 완료' : '✓ 교육 좌석 1석 확보'}</div>
+      <div class="when num">${fmtSession(sess)}</div><div class="where">${esc(CONFIG.EDU_TITLE)} · ${esc(sess.place)}</div>
+      ${wait ? '<p class="where" style="margin-top:6px">자리가 나면 문자로 먼저 알려 드립니다.</p>' : ''}${comp}${mine}${perk}
+      <button class="btn btn-ghost" id="icsBtn">📅 내 캘린더에 추가</button>`;
+    $('icsBtn').onclick = () => downloadIcs(sess);
+  } else if (r.stage === '설문완료') {
+    $('seatCard').innerHTML = `<div class="lbl">교육 일정 안내 예정</div>
+      <div class="where">${r.pref === '온라인이면 참석' ? '온라인 회차가' : esc(r.pref) + ' 회차가'} 열리면 가장 먼저 알려 드립니다.</div>${mine}${perk}`;
+  } else {
+    $('seatCard').innerHTML = `<div class="lbl">오프라인 활용 교육</div>
+      <div class="where">${esc(CONFIG.EDU_TITLE)} 일정은 문자로 안내해 드릴게요.</div>${perk}`;
+  }
+  show('s3');
+}
+
+function downloadIcs(s){
+  const st = new Date(s.start), en = new Date(st.getTime() + s.minutes * 60000);
+  const f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//YouthMeta//booth//KO','BEGIN:VEVENT',
+    `UID:${s.id}-${Date.now()}@youthmeta`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(st)}`, `DTEND:${f(en)}`,
+    `SUMMARY:${CONFIG.EDU_TITLE}`, `LOCATION:${s.place}`, 'DESCRIPTION:노트북 지참 권장. 유스메타 차트 체험 계정으로 로그인해 오세요.',
+    'BEGIN:VALARM','TRIGGER:-PT3H','ACTION:DISPLAY','DESCRIPTION:교육 3시간 전','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'}));
+  a.download = 'youthmeta-class.ics'; a.click();
+}
+
+function show(id){
+  ['s1','s2','s3'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 저장: 구글 시트 + 기기 백업 ---------- */
+const LS_KEY = 'youthmeta_booth_records';
+const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch { return []; } };
+const store = all => { try { localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch {} };
+function saveLocal(r){ const all = load(); all.push({...r, synced: false}); store(all); }
+function patchLocal(ticket, patch){ const all = load(); all.forEach(r => { if (r.ticket === ticket) Object.assign(r, patch); }); store(all); }
+async function post(body){
+  if (!CONFIG.SUBMIT_URL) return false;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    await fetch(CONFIG.SUBMIT_URL, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body), signal: ctl.signal});
+    clearTimeout(t); return true;
+  } catch { return false; }
+}
+async function send(r){ const ok = await post(r); if (ok) patchLocal(r.ticket, {synced: true}); return ok; }
+window.addEventListener('load', () => { load().filter(r => !r.synced).forEach(r => { const {synced, ...rest} = r; send(rest); }); });
+
+/* ---------- 부스 태블릿 관리자 모드: ?admin=1 ---------- */
+if (ADMIN) {
+  $('staffFlag').classList.remove('hidden');
+  document.querySelectorAll('[data-flag]').forEach(b => b.addEventListener('click', async () => {
+    const flag = b.dataset.flag;
+    patchLocal(state.ticket, {staffFlag: flag});
+    await post({action: 'flag', ticket: state.ticket, staffFlag: flag});
+    b.textContent = '✓ ' + flag;
+  }));
+  const all = load(), pending = all.filter(r => !r.synced).length;
+  const box = document.createElement('div'); box.className = 'admin';
+  box.innerHTML = `<b>부스 관리자</b> · 이 기기 <span class="num">${all.length}</span>건 · 미전송 <span class="num">${pending}</span>
+    <div class="row"><button class="btn btn-sm btn-primary" id="csv">CSV</button><button class="btn btn-sm btn-ghost" id="resync">재전송</button><button class="btn btn-sm btn-ghost" id="nextGuest">다음 손님</button></div>`;
+  document.body.appendChild(box);
+  $('csv').onclick = () => {
+    const cols = ['ticket','submittedAt','stage','name','phone','email','marketing','session','sessionLabel','seatStatus','pain','painParts','spend','intent','companion','pref','score','grade','staffFlag','ref','synced'];
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = '﻿' + [cols.join(','), ...load().map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+    a.download = `youthmeta_booth_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  };
+  $('resync').onclick = async () => { for (const r of load().filter(r => !r.synced)) { const {synced, ...rest} = r; await send(rest); } location.reload(); };
+  $('nextGuest').onclick = () => location.reload();
+}
+}
+</script>
+</body>
+</html>
