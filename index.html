@@ -217,7 +217,7 @@
     <div id="mbtiQs"></div>
 
     <div class="q" data-f="session">
-      <h2>오프라인 아카데미,<br>좌석을 잡아 드릴까요?</h2>
+      <h2>무료 교육,<br>어느 날로 자리를 잡아 드릴까요?</h2>
       <p class="q-sub" id="eduTitle"></p>
       <div class="choices" id="sessionList"></div>
       <p class="perk-note" id="perkNote"></p>
@@ -325,7 +325,7 @@
 <footer>본 서비스와 교육은 투자 판단을 돕는 정보 제공이며, 투자 권유나 수익을 보장하지 않습니다. 투자 판단의 책임은 투자자 본인에게 있습니다.</footer>
 
 <script>
-/* ================= 설정 (교육: 12/6 일 15:00 아카데미, 시간 2시간·정원 30명은 임시 값) ================= */
+/* ================= 설정 (교육 일정: ZOOM 12/5, 송파 12/6, 강남 12/7·12/9 / 시간 2시간·정원은 임시 값) ================= */
 const CONFIG = {
   TRIAL_URL: "https://youthmeta.co.kr/account/register.php",   // 유스메타 차트 무료 가입 주소
   KAKAO_URL: "https://open.kakao.com/o/gaJlpLQi",              // 카카오톡 오픈채팅방
@@ -348,8 +348,11 @@ const CONFIG = {
     {label: "뉴스가 많아 정리가 안 된다", part: "4부"},
     {label: "차트 볼 시간이 없다", part: "2부"}
   ],
-  SESSIONS: [   // id는 바꾸지 말고, 날짜·장소·정원만 수정
-    {id: "S1", start: "2026-12-06T15:00:00+09:00", minutes: 120, place: "경찰병원역 4번 출구 미래빌딩 강의실", capacity: 30}
+  SESSIONS: [   // id는 신청이 들어온 뒤엔 바꾸지 말 것 (apps-script.gs 의 SESSION_IDS와 같게). online: true 면 ZOOM
+    {id: "Z1", title: "블록체인 비전", online: true, start: "2026-12-05T16:00:00+09:00", minutes: 120, place: "ZOOM 온라인 강의 (접속 링크는 문자로 안내)", capacity: 300},
+    {id: "P1", title: "차트 사용법", start: "2026-12-06T14:00:00+09:00", minutes: 120, place: "송파 · 경찰병원역 4번 출구 미래빌딩 강의실", capacity: 30},
+    {id: "G1", title: "차트 사용법", start: "2026-12-07T19:00:00+09:00", minutes: 120, place: "강남 (상세 장소는 문자로 안내)", capacity: 30},
+    {id: "G2", title: "차트 사용법", start: "2026-12-09T19:00:00+09:00", minutes: 120, place: "강남 (상세 장소는 문자로 안내)", capacity: 30}
   ],
   PERK_EXTEND: "무료 체험 7일 추가 연장",
   TEST: false,       // true면 진행자 테스트용: 시트에 "진행자테스트"로 표시, 좌석 차감 없음
@@ -400,6 +403,7 @@ $('eduTitle').textContent = CONFIG.EDU_TITLE;
 $('perkNote').textContent = '🎁 교육에 참석하시면 ' + CONFIG.PERK_EXTEND;
 
 const DOW = ['일','월','화','수','목','금','토'];
+const sTitle = s => s.title ? `${CONFIG.EDU_TITLE} - ${s.title}` : CONFIG.EDU_TITLE;
 function fmtSession(s){
   const kst = x => new Date(x.getTime() + 9 * 3600000);
   const a = kst(new Date(s.start)), b = kst(new Date(new Date(s.start).getTime() + s.minutes * 60000));
@@ -469,7 +473,7 @@ function renderSessions(){
   $('sessionList').innerHTML = CONFIG.SESSIONS.map(s => {
     const left = Math.max(0, s.capacity - (seatCounts[s.id] || 0));
     return `<label class="choice"><input type="radio" name="session" value="${s.id}"${checked === s.id ? ' checked' : ''}>
-      <span><span class="tx num">${fmtSession(s)}<small>${esc(s.place)}</small></span>
+      <span><span class="tx num">${fmtSession(s)}<small><b style="color:var(--text)">${s.online ? '💻 ' : '📍 '}${esc(s.title || '')}</b> · ${esc(s.place)}</small></span>
       <span class="side">${left === 0 ? '<b>마감</b><br>대기 신청' : `남은 자리<br><b class="num">${left}석</b>`}</span></span></label>`;
   }).join('') + `<label class="choice"><input type="radio" name="session" value="미정"${checked === '미정' ? ' checked' : ''}>
       <span><span class="tx">이번엔 어려워요<small>다음 회차가 열리면 알려 주세요</small></span></span></label>`;
@@ -496,7 +500,8 @@ const qs = () => [...document.querySelectorAll('#s2 .q')].filter(q => !q.dataset
 function showQ(i){
   // 교육 회차에 따라 마지막 질문이 바뀜: 회차 선택 → 동반 인원 / 미정 → 편한 시간
   const undecided = vals('session')[0] === '미정';
-  document.querySelector('[data-f=companion]').dataset.skip = undecided ? '1' : '';
+  const online = !!CONFIG.SESSIONS.find(s => s.id === vals('session')[0])?.online;  // ZOOM은 동반 인원 질문 생략
+  document.querySelector('[data-f=companion]').dataset.skip = undecided || online ? '1' : '';
   document.querySelector('[data-f=pref]').dataset.skip = undecided ? '' : '1';
   const list = qs(); qi = Math.max(0, Math.min(i, list.length - 1));
   document.querySelectorAll('#s2 .q').forEach(q => q.classList.toggle('on', q === list[qi]));
@@ -538,7 +543,7 @@ $('s2').addEventListener('submit', async e => {
     seatStatus: !sess ? '' : CONFIG.TEST ? '테스트' : left > 0 ? '확정' : '대기',
     pain: vals('pain').join(', '), painParts: partsFor(vals('pain')).map(p => p.part).join(', '),
     spend: vals('spend')[0], intent: vals('intent')[0],
-    companion: sess ? +vals('companion')[0] : 0, pref: sess ? '' : vals('pref')[0],
+    companion: sess && !sess.online ? +vals('companion')[0] || 0 : 0, pref: sess ? '' : vals('pref')[0],
     mbti: mbtiText()
   });
   Object.assign(state, scoreLead(state), mailInfo(sess));
@@ -563,8 +568,8 @@ function trialUrl(ticket){
   return url.toString();
 }
 function mailInfo(sess){
-  return {mail: {trialUrl: trialUrl(state.ticket), eduTitle: CONFIG.EDU_TITLE, perk: CONFIG.PERK_EXTEND,
-    session: sess ? {label: fmtSession(sess), start: sess.start, minutes: sess.minutes, place: sess.place} : null,
+  return {mail: {trialUrl: trialUrl(state.ticket), eduTitle: sess ? sTitle(sess) : CONFIG.EDU_TITLE, perk: CONFIG.PERK_EXTEND,
+    session: sess ? {label: fmtSession(sess), start: sess.start, minutes: sess.minutes, place: sess.place, online: !!sess.online} : null,
     appAndroid: CONFIG.APP_ANDROID, appIos: CONFIG.APP_IOS, kakao: CONFIG.KAKAO_URL, mbti: mbtiMail()}};
 }
 const mbtiText = () => { const m = mbtiResult(); return m ? `${m.code} ${m.name}` : ''; };
@@ -608,8 +613,8 @@ function showDone(sess){
   const comp = r.companion ? `<p class="where" style="margin-top:6px">함께 오실 ${r.companion === 1 ? '1분' : '분들'}의 좌석도 잡아 두었어요. 성함은 교육 전 문자로 여쭤볼게요.</p>` : '';
   if (sess) {
     const wait = r.seatStatus === '대기';
-    $('seatCard').innerHTML = `<div class="lbl">${wait ? '교육 대기 신청 완료' : '✓ 교육 좌석 1석 확보'}</div>
-      <div class="when num">${fmtSession(sess)}</div><div class="where">${esc(CONFIG.EDU_TITLE)} · ${esc(sess.place)}</div>
+    $('seatCard').innerHTML = `<div class="lbl">${wait ? '교육 대기 신청 완료' : sess.online ? '✓ ZOOM 강의 신청 완료' : '✓ 교육 좌석 1석 확보'}</div>
+      <div class="when num">${fmtSession(sess)}</div><div class="where">${esc(sTitle(sess))} · ${esc(sess.place)}</div>
       ${wait ? '<p class="where" style="margin-top:6px">자리가 나면 문자로 먼저 알려 드립니다.</p>' : ''}${comp}${mine}${perk}
       <button class="btn btn-ghost" id="icsBtn">📅 내 캘린더에 추가</button>`;
     $('icsBtn').onclick = () => downloadIcs(sess);
@@ -628,7 +633,7 @@ function downloadIcs(s){
   const f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//YouthMeta//booth//KO','BEGIN:VEVENT',
     `UID:${s.id}-${Date.now()}@youthmeta`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(st)}`, `DTEND:${f(en)}`,
-    `SUMMARY:${CONFIG.EDU_TITLE}`, `LOCATION:${s.place}`, 'DESCRIPTION:노트북 지참 권장. 유스메타 차트 체험 계정으로 로그인해 오세요.',
+    `SUMMARY:${sTitle(s)}`, `LOCATION:${s.place}`, s.online ? 'DESCRIPTION:ZOOM 접속 링크는 문자로 안내해 드립니다.' : 'DESCRIPTION:노트북 지참 권장. 유스메타 차트 체험 계정으로 로그인해 오세요.',
     'BEGIN:VALARM','TRIGGER:-PT3H','ACTION:DISPLAY','DESCRIPTION:교육 3시간 전','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'}));
   a.download = 'youthmeta-class.ics'; a.click();
