@@ -260,12 +260,12 @@
     </div>
 
     <div class="q" data-f="pref" data-skip="1">
-      <h2>교육에 오기 편한 시간은?</h2>
-      <p class="q-sub">새 회차가 열리면 먼저 알려 드릴게요</p>
+      <h2>다음 교육,<br>언제가 편하세요?</h2>
+      <p class="q-sub">고르신 시간에 새 회차가 열리면 우선 신청을 받아 드려요</p>
       <div class="choices">
         <label class="choice"><input type="radio" name="pref" value="평일 저녁"><span><span class="tx">평일 저녁</span></span></label>
         <label class="choice"><input type="radio" name="pref" value="주말 낮"><span><span class="tx">주말 낮</span></span></label>
-        <label class="choice"><input type="radio" name="pref" value="온라인이면 참석"><span><span class="tx">온라인이면 참석</span></span></label>
+        <label class="choice"><input type="radio" name="pref" value="온라인이면 참석"><span><span class="tx">ZOOM 온라인이 좋아요</span></span></label>
       </div>
     </div>
 
@@ -476,7 +476,7 @@ function renderSessions(){
       <span><span class="tx num">${fmtSession(s)}<small><b style="color:var(--text)">${s.online ? '💻 ' : '📍 '}${esc(s.title || '')}</b> · ${esc(s.place)}</small></span>
       <span class="side">${left === 0 ? '<b>마감</b><br>대기 신청' : `남은 자리<br><b class="num">${left}석</b>`}</span></span></label>`;
   }).join('') + `<label class="choice"><input type="radio" name="session" value="미정"${checked === '미정' ? ' checked' : ''}>
-      <span><span class="tx">이번엔 어려워요<small>다음 회차가 열리면 알려 주세요</small></span></span></label>`;
+      <span><span class="tx">다음 교육으로 신청할게요<small>새 회차가 열리면 먼저 자리를 잡아 드려요</small></span></span></label>`;
 }
 renderSessions();
 (async () => {
@@ -619,8 +619,8 @@ function showDone(sess){
       <button class="btn btn-ghost" id="icsBtn">📅 내 캘린더에 추가</button>`;
     $('icsBtn').onclick = () => downloadIcs(sess);
   } else if (r.stage === '설문완료') {
-    $('seatCard').innerHTML = `<div class="lbl">교육 일정 안내 예정</div>
-      <div class="where">${r.pref === '온라인이면 참석' ? '온라인 회차가' : esc(r.pref) + ' 회차가'} 열리면 가장 먼저 알려 드립니다.</div>${mine}${perk}`;
+    $('seatCard').innerHTML = `<div class="lbl">✓ 다음 교육 우선 신청 완료</div>
+      <div class="where">${r.pref === '온라인이면 참석' ? '온라인(ZOOM) 회차가' : esc(r.pref) + ' 회차가'} 열리면 가장 먼저 자리를 잡아 드려요. 일정은 오픈채팅방과 문자로 알려 드릴게요.</div>${mine}${perk}`;
   } else {
     $('seatCard').innerHTML = `<div class="lbl">오프라인 활용 교육</div>
       <div class="where">${esc(CONFIG.EDU_TITLE)} 일정은 문자로 안내해 드릴게요.</div>${perk}`;
