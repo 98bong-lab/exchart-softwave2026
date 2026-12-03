@@ -218,7 +218,7 @@
     <div id="mbtiQs"></div>
 
     <div class="q" data-f="session">
-      <h2>오프라인 교육,<br>어느 날로 좌석을 잡아 드릴까요?</h2>
+      <h2>오프라인 아카데미,<br>좌석을 잡아 드릴까요?</h2>
       <p class="q-sub" id="eduTitle"></p>
       <div class="choices" id="sessionList"></div>
       <p class="perk-note" id="perkNote"></p>
@@ -326,7 +326,7 @@
 <footer>본 서비스와 교육은 투자 판단을 돕는 정보 제공이며, 투자 권유나 수익을 보장하지 않습니다. 투자 판단의 책임은 투자자 본인에게 있습니다.</footer>
 
 <script>
-/* ================= 설정 (교육 일정·체험 주소는 현재 예시 값) ================= */
+/* ================= 설정 (교육: 12/6 일 15:00 아카데미, 시간 2시간·정원 30명은 임시 값) ================= */
 const CONFIG = {
   TRIAL_URL: "https://youthmeta.co.kr/account/register.php",   // 유스메타 차트 무료 가입 주소
   KAKAO_URL: "https://open.kakao.com/o/giTiFtZi",              // 카카오톡 오픈채팅방
@@ -334,7 +334,7 @@ const CONFIG = {
   RETENTION: "동의일로부터 1년 또는 동의 철회 시까지",
   EVENT: "2026 AI x SOFTWAVE",
 
-  EDU_TITLE: "유스메타 차트 실전 활용 클래스 (2시간)",
+  EDU_TITLE: "유스메타 차트 아카데미 프로그램",
   EDU_PARTS: [
     {part: "1부", short: "전략 차트", title: "6가지 전략 차트로 내 성향에 맞는 차트 고르기"},
     {part: "2부", short: "실시간 알람", title: "실시간 알람으로 매매 시그널 놓치지 않기"},
@@ -350,9 +350,7 @@ const CONFIG = {
     {label: "차트 볼 시간이 없다", part: "2부"}
   ],
   SESSIONS: [   // id는 바꾸지 말고, 날짜·장소·정원만 수정
-    {id: "S1", start: "2026-12-05T14:00:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30},
-    {id: "S2", start: "2026-12-07T19:30:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30},
-    {id: "S3", start: "2026-12-08T19:30:00+09:00", minutes: 120, place: "강남역 ○○교육장 (예시)", capacity: 30}
+    {id: "S1", start: "2026-12-06T15:00:00+09:00", minutes: 120, place: "경찰병원역 4번 출구 미래빌딩 강의실", capacity: 30}
   ],
   PERK_EXTEND: "무료 체험 7일 추가 연장",
   TEST: true,        // true면 진행자 테스트용: 시트에 "진행자테스트"로 표시, 좌석 차감 없음
@@ -475,7 +473,7 @@ function renderSessions(){
       <span><span class="tx num">${fmtSession(s)}<small>${esc(s.place)}</small></span>
       <span class="side">${left === 0 ? '<b>마감</b><br>대기 신청' : `남은 자리<br><b class="num">${left}석</b>`}</span></span></label>`;
   }).join('') + `<label class="choice"><input type="radio" name="session" value="미정"${checked === '미정' ? ' checked' : ''}>
-      <span><span class="tx">아직 모르겠어요<small>다음 회차가 열리면 알려 주세요</small></span></span></label>`;
+      <span><span class="tx">이번엔 어려워요<small>다음 회차가 열리면 알려 주세요</small></span></span></label>`;
 }
 renderSessions();
 (async () => {
