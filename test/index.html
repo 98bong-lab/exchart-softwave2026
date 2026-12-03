@@ -213,7 +213,7 @@
 
   <!-- 2. 설문 -->
   <form id="s2" class="hidden" novalidate>
-    <div class="ok-strip"><i>✓</i><span><b>이용권 신청 완료!</b> 질문에 답하시면 <b>나의 투자 MBTI</b>와 교육 좌석을 드려요.</span></div>
+    <div class="ok-strip"><i>✓</i><span><b>이용권 신청 완료!</b> 짧은 질문에 답하시면 교육 좌석까지 잡아 드려요.</span></div>
     <div class="q-count num" id="qCount"></div>
     <div id="mbtiQs"></div>
 
@@ -356,6 +356,7 @@ const CONFIG = {
     {id: "G2", title: "차트 사용법", start: "2026-12-09T19:00:00+09:00", minutes: 120, place: "강남 · 강남역 11번 출구 YBM빌딩 4층", capacity: 30}
   ],
   PERK_EXTEND: "무료 체험 7일 추가 연장",
+  MBTI: false,      // true면 설문 앞에 투자 MBTI 4문항 + 완료 화면 결과 카드
   TEST: true,        // true면 진행자 테스트용: 시트에 "진행자테스트"로 표시, 좌석 차감 없음
   APP_ANDROID: "",   // 차트 앱 플레이스토어 주소 (비우면 "직원이 도와드려요" 표시)
   APP_IOS: ""        // 차트 앱 앱스토어 주소
@@ -456,11 +457,12 @@ $('s1').addEventListener('submit', async e => {
 
 /* ---------- 2. 설문 ---------- */
 // 투자 MBTI 4문항 (설문 맨 앞, 2지선다라 빠르게 넘어감)
-$('mbtiQs').innerHTML = MBTI.QS.map((q, i) => `<div class="q" data-f="m${i}">
+if (CONFIG.MBTI) $('mbtiQs').innerHTML = MBTI.QS.map((q, i) => `<div class="q" data-f="m${i}">
   <span class="mb-tag">🔮 투자 MBTI ${i + 1}/4 · 결과는 마지막에 공개</span>
   <h2>${q.h}</h2><div class="choices">${[q.a, q.b].map(c =>
     `<label class="choice"><input type="radio" name="m${i}" value="${c[0]}"><span><span class="tx">${c[1]}<small>${c[2]}</small></span></span></label>`).join('')}</div></div>`).join('');
 function mbtiResult(){
+  if (!CONFIG.MBTI) return null;
   const code = MBTI.QS.map((_, i) => vals('m' + i)[0] || '').join('');
   if (code.length !== 4) return null;
   const [emoji, name, desc] = MBTI.TYPES[code];
