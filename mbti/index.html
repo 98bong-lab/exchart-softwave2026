@@ -420,7 +420,7 @@ async function share(){
 $('share').onclick = share;
 $('share2').onclick = share;
 
-/* ---------- 결과 이미지 (인스타 스토리 9:16) ---------- */
+/* ---------- 결과 이미지 (인스타 스토리 9:16, 4컷 웹툰 포함) ---------- */
 function wrap(ctx, text, maxW){
   const lines = []; let cur = '';
   for (const word of text.split(' ')) {
@@ -431,40 +431,86 @@ function wrap(ctx, text, maxW){
   return lines;
 }
 async function drawCard(code, p){
-  const [emoji, name, one, relate] = BTI.TYPES[code];
+  const [emoji, name, one] = BTI.TYPES[code];
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
-  try { await Promise.all(['800 90px Pretendard', '600 40px Pretendard', '400 36px Pretendard'].map(f => document.fonts.load(f))); } catch {}
+  try { await Promise.all(['800 90px Pretendard', '700 40px Pretendard', '600 40px Pretendard', '400 36px Pretendard'].map(f => document.fonts.load(f))); } catch {}
   const F = (w, s) => `${w} ${s}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
-  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2a2112'); g.addColorStop(.45, '#0e0d0b'); g.addColorStop(1, '#0e0d0b');
+  const EMO = s => `${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2a2112'); g.addColorStop(.4, '#0e0d0b'); g.addColorStop(1, '#0e0d0b');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(242,181,68,.55)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(50, 50, W - 100, H - 100, 48); ctx.stroke();
+  ctx.strokeStyle = 'rgba(242,181,68,.55)'; ctx.lineWidth = 4; rr(40, 40, W - 80, H - 80, 44); ctx.stroke();
+
+  // 머리: 캐릭터 + 이름 + 코드 + 한 줄
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#f2b544'; ctx.font = F(800, 44); ctx.fillText('나의 코인 BTI', W / 2, 190);
-  ctx.font = `260px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.fillText(emoji, W / 2, 520);
-  ctx.fillStyle = '#f3efe6'; ctx.font = F(800, 88);
-  let y = 680; for (const l of wrap(ctx, name, W - 200)) { ctx.fillText(l, W / 2, y); y += 104; }
-  ctx.fillStyle = '#a8a091'; ctx.font = F(800, 48); ctx.fillText(code.split('').join(' '), W / 2, y + 4); y += 90;
-  ctx.fillStyle = '#f3efe6'; ctx.font = F(600, 42);
-  for (const l of wrap(ctx, one, W - 220)) { ctx.fillText(l, W / 2, y); y += 58; }
-  y += 30;
+  ctx.fillStyle = '#f2b544'; ctx.font = F(800, 40); ctx.fillText('나의 코인 BTI', W / 2, 140);
+  ctx.font = EMO(150); ctx.fillText(emoji, W / 2, 310);
+  ctx.fillStyle = '#f3efe6'; ctx.font = F(800, 76);
+  let nl = wrap(ctx, name, W - 200);
+  if (nl.length === 2) { const ws = name.split(' '); let best = null; for (let k = 1; k < ws.length; k++) { const t = [ws.slice(0, k).join(' '), ws.slice(k).join(' ')], m = Math.max(...t.map(x => ctx.measureText(x).width)); if (m <= W - 200 && (!best || m < best[0])) best = [m, t]; } if (best) nl = best[1]; }
+  let y = 410; for (const l of nl) { ctx.fillText(l, W / 2, y); y += 88; }
+  ctx.fillStyle = '#a8a091'; ctx.font = F(800, 40); ctx.fillText(code.split('').join(' '), W / 2, y - 18); y += 42;
+  ctx.fillStyle = '#f3efe6'; ctx.font = F(600, 38);
+  for (const l of wrap(ctx, one, W - 220)) { ctx.fillText(l, W / 2, y); y += 50; }
+
+  // 비율 막대 (2열)
   if (validP(code, p)) {
+    y += 14;
     [...p].forEach((v, x) => {
-      const pa = Math.round(+v / 3 * 100), ax = BTI.AX[x], L = 160, R = W - 160, bw = R - L;
-      ctx.font = F(600, 32); ctx.textAlign = 'left'; ctx.fillStyle = pa >= 50 ? '#f3efe6' : '#a8a091'; ctx.fillText(`${ax[2]} ${pa}%`, L, y);
-      ctx.textAlign = 'right'; ctx.fillStyle = pa < 50 ? '#f3efe6' : '#a8a091'; ctx.fillText(`${ax[3]} ${100 - pa}%`, R, y);
-      y += 18; ctx.fillStyle = '#24211b'; ctx.beginPath(); ctx.roundRect(L, y, bw, 22, 11); ctx.fill();
-      const fw = bw * Math.max(pa, 100 - pa) / 100; ctx.fillStyle = '#f2b544'; ctx.beginPath();
-      ctx.roundRect(pa >= 50 ? L : R - fw, y, fw, 22, 11); ctx.fill();
-      y += 70;
+      const pa = Math.round(+v / 3 * 100), ax = BTI.AX[x], col = x % 2, L = col ? 570 : 110, bw = 400, R = L + bw, yy = y + Math.floor(x / 2) * 76;
+      ctx.font = F(600, 28); ctx.textAlign = 'left'; ctx.fillStyle = pa >= 50 ? '#f3efe6' : '#a8a091'; ctx.fillText(`${ax[2]} ${pa}%`, L, yy);
+      ctx.textAlign = 'right'; ctx.fillStyle = pa < 50 ? '#f3efe6' : '#a8a091'; ctx.fillText(`${ax[3]} ${100 - pa}%`, R, yy);
+      ctx.fillStyle = '#24211b'; rr(L, yy + 14, bw, 16, 8); ctx.fill();
+      const fw = bw * Math.max(pa, 100 - pa) / 100; ctx.fillStyle = '#f2b544'; rr(pa >= 50 ? L : R - fw, yy + 14, fw, 16, 8); ctx.fill();
     });
+    y += 152;
   }
-  ctx.textAlign = 'left'; ctx.fillStyle = '#f2b544'; ctx.font = F(800, 36); ctx.fillText('이런 적 있죠? 😏', 160, y + 10); y += 70;
-  ctx.font = F(400, 34); ctx.fillStyle = '#f3efe6';
-  for (const r of relate) { for (const [i, l] of wrap(ctx, r, W - 360).entries()) { ctx.fillText((i ? '   ' : '· ') + l, 160, y); y += 48; } y += 8; }
-  ctx.textAlign = 'center'; ctx.fillStyle = '#f2b544'; ctx.font = F(600, 34);
-  ctx.fillText(`#코인BTI ${tagOf(code)}`, W / 2, H - 200);
-  ctx.fillStyle = '#a8a091'; ctx.font = F(400, 30); ctx.fillText('너는 어떤 유형? 유스메타 차트 · 코인 BTI', W / 2, H - 140);
+
+  // 4컷 웹툰 (2×2)
+  y += 22;
+  ctx.textAlign = 'left'; ctx.fillStyle = '#f2b544'; ctx.font = F(800, 34); ctx.fillText(`🎬 ${name}의 하루`, 90, y);
+  y += 26;
+  const gap = 20, PW = (W - 180 - gap) / 2, PH = Math.min(460, (H - 190 - y - gap) / 2);
+  const BG = {night: ['#2c3f7a', '#0b1430'], room: ['#4a3a29', '#21190f'], green: ['#22b36b', '#0d3b28'], red: ['#d43344', '#3d0a10'], chat: ['#b5c9d9', '#9db4c6'], white: ['#f1ece0', '#cfc7b5']};
+  BTI.TOON[code].forEach(([bg, props, sfx, cap, bub], i) => {
+    const px = 90 + (i % 2) * (PW + gap), py = y + Math.floor(i / 2) * (PH + gap);
+    ctx.save(); rr(px, py, PW, PH, 10); ctx.clip();
+    const gr = ctx.createRadialGradient(px + PW * .7, py + PH * .35, 10, px + PW * .7, py + PH * .35, PW);
+    gr.addColorStop(0, BG[bg][0]); gr.addColorStop(1, BG[bg][1]); ctx.fillStyle = gr; ctx.fillRect(px, py, PW, PH);
+    // 소품
+    const n = [...props].filter(ch => /\p{Extended_Pictographic}/u.test(ch)).length;
+    ctx.textAlign = 'right'; ctx.font = EMO(n > 2 ? 40 : 54); ctx.fillText(props, px + PW - 18, py + 128);
+    // 효과음
+    if (sfx) { ctx.save(); ctx.translate(px + PW - 22, py + 58); ctx.rotate(-.14); ctx.font = F(800, 42); ctx.lineWidth = 7; ctx.strokeStyle = '#0a0907'; ctx.strokeText(sfx, 0, 0); ctx.fillStyle = '#f2b544'; ctx.fillText(sfx, 0, 0); ctx.restore(); }
+    // 주인공
+    ctx.textAlign = 'left'; ctx.font = EMO(104); ctx.fillText(emoji, px + 12, py + PH - 18);
+    // 내레이션
+    if (cap) {
+      ctx.font = F(700, 25); const cl = wrap(ctx, cap, PW * .62);
+      const cw = Math.max(...cl.map(l => ctx.measureText(l).width)) + 20;
+      ctx.fillStyle = '#f8f3e6'; ctx.fillRect(px + 10, py + 10, cw, cl.length * 33 + 12);
+      ctx.strokeStyle = '#0a0907'; ctx.lineWidth = 3; ctx.strokeRect(px + 10, py + 10, cw, cl.length * 33 + 12);
+      ctx.fillStyle = '#1a1306'; cl.forEach((l, k) => ctx.fillText(l, px + 20, py + 41 + k * 33));
+    }
+    // 말풍선
+    ctx.font = F(700, 29); const bl = wrap(ctx, bub, PW - 160);
+    const bw = Math.max(...bl.map(l => ctx.measureText(l).width)) + 30, bh = bl.length * 38 + 24;
+    const bx = px + 128, by = py + PH - 70 - bh;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0a0907'; ctx.lineWidth = 3;
+    rr(bx, by, bw, bh, 20); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx + 2, by + bh - 30); ctx.lineTo(bx - 18, by + bh - 14); ctx.lineTo(bx + 2, by + bh - 14); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx, by + bh - 30); ctx.lineTo(bx - 18, by + bh - 14); ctx.lineTo(bx, by + bh - 14); ctx.stroke();
+    ctx.fillStyle = '#111'; bl.forEach((l, k) => ctx.fillText(l, bx + 15, by + 40 + k * 38));
+    // 컷 번호
+    ctx.textAlign = 'right'; ctx.font = F(800, 20); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(i + 1, px + PW - 12, py + PH - 12);
+    ctx.restore();
+    ctx.strokeStyle = '#0a0907'; ctx.lineWidth = 5; rr(px, py, PW, PH, 10); ctx.stroke();
+  });
+
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f2b544'; ctx.font = F(600, 32);
+  ctx.fillText(`#코인BTI ${tagOf(code)}`, W / 2, H - 120);
+  ctx.fillStyle = '#a8a091'; ctx.font = F(400, 28); ctx.fillText('너는 어떤 유형? 유스메타 차트 · 코인 BTI', W / 2, H - 76);
   return cv;
 }
 $('save').onclick = async () => {
