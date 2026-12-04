@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나의 투자 MBTI | 유스메타 차트</title>
+<meta name="description" content="4문항 30초, 나의 코인 투자 성향 유형 알아보기">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e0d0b">
+<meta property="og:title" content="나의 투자 MBTI는? | 유스메타 차트">
+<meta property="og:description" content="4문항 30초, 16가지 투자 유형 중 나는 어떤 유형일까?">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--bg:#0e0d0b;--panel:#1a1814;--line:#3a352b;--text:#f3efe6;--muted:#a8a091;--up:#f2b544;--down:#ff5c6c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  .bar{border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .bar .in{max-width:520px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-weight:800;font-size:19px;letter-spacing:-.02em}.logo b{color:var(--up)}
+  .bar small{color:var(--muted);font-size:12px}
+  main{max-width:520px;margin:0 auto;padding:30px 20px 48px}
+  .hidden{display:none!important}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;transition:transform .15s}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--up);color:#1a1306}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+  /* 시작 */
+  .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--up);border:1px solid rgba(242,181,68,.4);border-radius:999px;padding:4px 12px;margin-bottom:14px}
+  h1{font-size:32px;line-height:1.3;letter-spacing:-.03em;font-weight:800}
+  h1 em{font-style:normal;color:var(--up)}
+  .sub{color:var(--muted);font-size:16px;margin:10px 0 26px}
+  .preview{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:28px}
+  .preview div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 0;text-align:center;font-size:13px;color:var(--muted)}
+  .preview b{display:block;font-size:20px;color:var(--up)}
+
+  /* 질문 */
+  .prog{height:6px;background:var(--panel);border-radius:999px;overflow:hidden;margin-bottom:14px}
+  .prog i{display:block;height:100%;background:var(--up);border-radius:999px;transition:width .3s}
+  .q-count{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .q h2{font-size:25px;line-height:1.4;letter-spacing:-.02em;margin-bottom:22px}
+  .choices{display:grid;gap:12px}
+  .choice{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--text);font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+  .choice small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+  .choice:hover,.choice.on{border-color:var(--up);background:rgba(242,181,68,.08)}
+  .back{display:block;margin:18px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+
+  /* 결과 */
+  .card{border:1px solid rgba(242,181,68,.5);border-radius:18px;padding:22px 20px;background:linear-gradient(160deg,rgba(242,181,68,.16),rgba(242,181,68,.02))}
+  .card .lbl{font-size:14px;color:var(--up);font-weight:700}
+  .card .emoji{font-size:54px;line-height:1.1;margin-top:8px}
+  .card .name{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}
+  .axes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+  .axes div{background:var(--bg);border-radius:10px;padding:8px 0 6px}
+  .axes b{display:block;font-size:24px;line-height:1.1;color:var(--up)}
+  .axes small{font-size:12px;color:var(--muted)}
+  .card .desc{font-size:16px;margin-top:14px}
+  .sec{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+  .sec h3{font-size:15px;color:var(--up);margin-bottom:8px}
+  .sec ul{list-style:none;display:grid;gap:8px;font-size:15px}
+  .sec li{padding-left:18px;position:relative}
+  .sec li::before{content:"·";position:absolute;left:4px;color:var(--up);font-weight:800}
+  .sec .part{color:var(--muted);font-size:13px;display:block}
+  .cta{margin-top:20px;display:grid;gap:10px}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#24211b;border:1px solid var(--up);color:var(--text);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+  footer{max-width:520px;margin:0 auto;padding:20px 20px 40px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in"><div class="logo">YOUTH <b>META</b></div><small>유스메타 차트</small></div></header>
+
+<main>
+  <!-- 시작 -->
+  <section id="intro">
+    <span class="tag">4문항 · 30초</span>
+    <h1>나의<br><em>투자 MBTI</em>는?</h1>
+    <p class="sub">단기·장기, 차트·뉴스, 공격·방어, 원칙·감각<br>16가지 유형 중 나와 맞는 매매 스타일을 찾아보세요.</p>
+    <div class="preview">
+      <div><b>S·L</b>보유 기간</div><div><b>C·N</b>판단 근거</div><div><b>A·D</b>위험 성향</div><div><b>R·I</b>매매 기준</div>
+    </div>
+    <button class="btn btn-primary" id="start">테스트 시작하기</button>
+  </section>
+
+  <!-- 질문 -->
+  <section id="quiz" class="hidden">
+    <div class="prog"><i id="bar"></i></div>
+    <div class="q-count" id="count"></div>
+    <div class="q"><h2 id="qh"></h2><div class="choices" id="choices"></div></div>
+    <button class="back" id="back">이전 질문</button>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="hidden" aria-live="polite">
+    <div class="card" id="card"></div>
+    <div class="sec" id="good"></div>
+    <div class="sec" id="tools"></div>
+    <div class="cta" id="cta"></div>
+    <div class="row">
+      <button class="btn btn-ghost" id="share">결과 공유하기</button>
+      <button class="btn btn-ghost" id="retry">다시 하기</button>
+    </div>
+  </section>
+</main>
+<footer>재미로 보는 투자 성향 테스트이며, 투자 권유나 수익을 보장하지 않습니다. 투자 판단의 책임은 투자자 본인에게 있습니다.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 설정: 나중에 행사·캠페인에 맞게 바꿔 쓰기 ================= */
+const CONFIG = {
+  // 결과 화면 아래 버튼. 비워 두면 그 버튼은 숨김
+  CTA_PRIMARY: {label: "유스메타 차트 무료로 시작하기", url: "https://youthmeta.co.kr/account/register.php"},
+  CTA_KAKAO:   {label: "💬 오픈채팅방에서 시황 받기",   url: "https://open.kakao.com/o/gpAmpOZi"},
+  CTA_APP:     {label: "📲 홈 화면에 차트 바로가기",     url: "../app/"},
+  UTM: "utm_source=mbti&utm_medium=quiz"   // 가입 링크에 붙일 추적 값
+};
+/* ========================================================================== */
+const MBTI = {
+  QS: [
+    {h: '코인을 사면<br>보통 얼마나 들고 있나요?', a: ['S', '며칠 안에 판다', '짧게 수익 내고 빠지기'], b: ['L', '몇 주~몇 달 이상', '큰 흐름을 끝까지']},
+    {h: '살지 말지 정할 때<br>먼저 보는 것은?', a: ['C', '차트 모양과 지표', '가격이 말해 준다'], b: ['N', '뉴스와 프로젝트 소식', '이유가 있어야 산다']},
+    {h: '내 코인이 갑자기 10% 급등!<br>나는?', a: ['A', '더 간다, 추가 매수', '기회는 잡아야지'], b: ['D', '일단 일부 수익 챙기기', '지키는 게 먼저']},
+    {h: '사고팔 때<br>나의 기준은?', a: ['R', '미리 정한 규칙과 손절선', '계획대로 기계처럼'], b: ['I', '그때그때 흐름과 감', '시장 분위기를 읽는다']}
+  ],
+  AXIS: {S: '단기', L: '장기', C: '차트', N: '뉴스', A: '공격', D: '방어', R: '원칙', I: '감각'},
+  TYPES: {
+    SCAR: ['🎯', '스나이퍼', '차트 신호가 뜨면 정해 둔 자리에서 짧고 과감하게 쏩니다.'],
+    SCAI: ['⚡', '번개 서퍼', '차트의 파도를 감으로 올라타는 순간 승부사입니다.'],
+    SCDR: ['🛡️', '칼손절 장인', '짧게 먹고 손절선은 반드시 지키는 단타 수비수입니다.'],
+    SCDI: ['🦊', '눈치 빠른 여우', '차트 분위기를 읽고 조금씩 치고 빠집니다.'],
+    SNAR: ['🏎️', '속보 레이서', '뉴스가 뜨면 미리 세운 시나리오대로 바로 진입합니다.'],
+    SNAI: ['🔥', '이슈 헌터', '뜨거운 이슈를 남보다 먼저 감으로 잡아냅니다.'],
+    SNDR: ['📡', '레이더 관제사', '쏟아지는 뉴스를 걸러 확실한 것만 짧게 가져갑니다.'],
+    SNDI: ['🐿️', '신중한 다람쥐', '소식에 민감하지만 작게, 조심스럽게 움직입니다.'],
+    LCAR: ['🏗️', '추세 설계자', '큰 추세를 차트로 확인하고 계획대로 크게 싣습니다.'],
+    LCAI: ['🐋', '고래 추적자', '큰돈의 흐름을 감으로 읽고 묵직하게 버팁니다.'],
+    LCDR: ['🐢', '분할매수 거북이', '차트로 구간을 정해 나눠 사고 느긋하게 기다립니다.'],
+    LCDI: ['🌳', '느긋한 정원사', '좋은 자리에 심어 두고 차분히 자라길 지켜봅니다.'],
+    LNAR: ['🧭', '내러티브 전략가', '큰 테마를 공부하고 계획대로 크게 베팅합니다.'],
+    LNAI: ['🚀', '비전 투자자', '미래를 믿고 과감하게, 오래 갑니다.'],
+    LNDR: ['📚', '가치 분석가', '펀더멘털을 따져 보고 안전하게 모아 갑니다.'],
+    LNDI: ['🏔️', '묵묵한 수행자', '믿는 코인을 조용히, 오래 들고 갑니다.']
+  },
+  // 글자별 강점 / 조심할 점
+  TRAIT: {
+    S: ['빠른 판단과 실행력', '잦은 매매로 수수료·피로가 쌓이기 쉬워요'],
+    L: ['큰 흐름을 견디는 인내심', '중간 급락에 대응이 늦을 수 있어요'],
+    C: ['가격과 지표로 판단하는 객관성', '뉴스 한 방에 지표가 무너질 때가 있어요'],
+    N: ['시장 이슈를 읽는 감각', '소문에 사고 뉴스에 파는 함정을 조심하세요'],
+    A: ['기회를 놓치지 않는 과감함', '추격 매수와 몰빵은 금물이에요'],
+    D: ['손실을 줄이는 리스크 관리', '좋은 자리에서도 망설이다 놓칠 수 있어요'],
+    R: ['감정에 휘둘리지 않는 원칙', '시장이 바뀌면 규칙도 점검이 필요해요'],
+    I: ['분위기를 읽는 유연함', '감이 틀린 날을 대비한 손절선을 꼭 정하세요']
+  },
+  // 글자별 맞는 유스메타 차트 기능 (교육 파트와 같은 순서)
+  TOOL: {
+    S: ['실시간 알람', '상승·하락 시그널을 앱 알림으로 바로 받아 타이밍을 놓치지 않아요', '2부'],
+    L: ['블록체인 내비게이션', '고래 자금 유입·유출과 청산 구간으로 큰 흐름을 확인해요', '3부'],
+    C: ['6가지 전략 차트', '내 성향에 맞는 전략 차트 하나로 판단을 단순하게', '1부'],
+    N: ['AI 뉴스 브리핑', '쏟아지는 크립토 뉴스를 하루 5분 핵심만 정리해요', '4부']
+  }
+};
+
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let answers = [], qi = 0;
+
+function show(id){ ['intro','quiz','result'].forEach(x => $(x).classList.toggle('hidden', x !== id)); window.scrollTo(0, 0); }
+
+function renderQ(){
+  const q = MBTI.QS[qi];
+  $('bar').style.width = (qi / MBTI.QS.length * 100) + '%';
+  $('count').textContent = `질문 ${qi + 1} / ${MBTI.QS.length}`;
+  $('qh').innerHTML = q.h;
+  $('choices').innerHTML = [q.a, q.b].map(c =>
+    `<button class="choice${answers[qi] === c[0] ? ' on' : ''}" data-v="${c[0]}">${esc(c[1])}<small>${esc(c[2])}</small></button>`).join('');
+  $('back').classList.toggle('hidden', qi === 0);
+}
+$('choices').addEventListener('click', e => {
+  const b = e.target.closest('.choice'); if (!b) return;
+  answers[qi] = b.dataset.v; b.classList.add('on');
+  setTimeout(() => { if (qi < MBTI.QS.length - 1) { qi++; renderQ(); } else finish(answers.join('')); }, 220);
+});
+$('back').onclick = () => { if (qi > 0) { qi--; renderQ(); } };
+$('start').onclick = () => { answers = []; qi = 0; renderQ(); show('quiz'); };
+$('retry').onclick = () => { history.replaceState(null, '', location.pathname); $('start').onclick(); };
+
+function finish(code){
+  history.replaceState(null, '', '?t=' + code);
+  renderResult(code, false);
+}
+function renderResult(code, shared){
+  const [emoji, name, desc] = MBTI.TYPES[code];
+  $('card').innerHTML = `<div class="lbl">${shared ? '친구의 투자 MBTI' : '나의 투자 MBTI'}</div>
+    <div class="emoji">${emoji}</div><div class="name">${esc(name)} <span style="color:var(--muted);font-size:18px">${code}</span></div>
+    <div class="axes">${[...code].map(c => `<div><b>${c}</b><small>${MBTI.AXIS[c]}</small></div>`).join('')}</div>
+    <p class="desc">${esc(desc)}</p>`;
+  $('good').innerHTML = `<h3>강점</h3><ul>${[...code].map(c => `<li>${esc(MBTI.TRAIT[c][0])}</li>`).join('')}</ul>
+    <h3 style="margin-top:14px">조심할 점</h3><ul>${[code[2], code[3]].map(c => `<li>${esc(MBTI.TRAIT[c][1])}</li>`).join('')}</ul>`;
+  const tools = [code[1], code[0]].map(c => MBTI.TOOL[c]);
+  $('tools').innerHTML = `<h3>${esc(name)}에게 딱 맞는 유스메타 차트 기능</h3><ul>${tools.map(t =>
+    `<li><b>${esc(t[0])}</b><span class="part">${esc(t[1])} · 교육 ${t[2]}</span></li>`).join('')}</ul>`;
+  const withUtm = u => u + (u.includes('?') ? '&' : '?') + CONFIG.UTM + '&utm_content=' + code;
+  $('cta').innerHTML = [
+    shared && `<button class="btn btn-primary" id="mine">나도 테스트하기</button>`,
+    CONFIG.CTA_PRIMARY.url && `<a class="btn ${shared ? 'btn-ghost' : 'btn-primary'}" target="_blank" rel="noopener" href="${esc(withUtm(CONFIG.CTA_PRIMARY.url))}">${esc(CONFIG.CTA_PRIMARY.label)}</a>`,
+    CONFIG.CTA_KAKAO.url && `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(CONFIG.CTA_KAKAO.url)}">${esc(CONFIG.CTA_KAKAO.label)}</a>`,
+    CONFIG.CTA_APP.url && `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(CONFIG.CTA_APP.url)}">${esc(CONFIG.CTA_APP.label)}</a>`
+  ].filter(Boolean).join('');
+  if (shared) $('mine').onclick = () => { history.replaceState(null, '', location.pathname); $('start').onclick(); };
+  show('result');
+}
+
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
+$('share').onclick = async () => {
+  const code = new URLSearchParams(location.search).get('t');
+  const url = location.origin + location.pathname + '?t=' + code + '&s=1';
+  const [, name] = MBTI.TYPES[code];
+  const text = `나의 투자 MBTI는 ${name}(${code})! 너는 어떤 유형이야?`;
+  if (navigator.share) { try { await navigator.share({title: '나의 투자 MBTI', text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('링크를 복사했어요'); }
+  catch { prompt('이 링크를 복사해 보내 주세요', url); }
+};
+
+// ?t=SCAR 로 들어오면 결과 바로 보여 주기 (&s=1 이면 공유받은 결과)
+const p = new URLSearchParams(location.search), t = (p.get('t') || '').toUpperCase();
+if (MBTI.TYPES[t]) renderResult(t, p.get('s') === '1');
+})();
+</script>
+</body>
+</html>
