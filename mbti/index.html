@@ -119,7 +119,7 @@
 </style>
 </head>
 <body>
-<header class="bar"><div class="in"><div class="logo">COIN <b>BTI</b></div><small>유스메타 차트</small></div></header>
+<header class="bar"><div class="in"><div class="logo">COIN <b>BTI</b></div><small id="brand">EX차트</small></div></header>
 
 <main>
   <!-- 시작 -->
@@ -167,11 +167,11 @@
 /* ================= 설정: 나중에 행사·캠페인에 맞게 바꿔 쓰기 ================= */
 const CONFIG = {
   // 결과 화면 아래 버튼. 비워 두면 그 버튼은 숨김
-  CTA_PRIMARY: {label: "유스메타 차트 무료로 시작하기", url: "https://youthmeta.co.kr/account/register.php"},
+  CTA_PRIMARY: {label: "EX차트 무료로 시작하기", url: "https://youthmeta.co.kr/account/register.php"},
   CTA_KAKAO:   {label: "💬 오픈채팅방에서 시황 받기",   url: "https://open.kakao.com/o/gpAmpOZi"},
   CTA_APP:     {label: "📲 홈 화면에 차트 바로가기",     url: "../app/"},
   UTM: "utm_source=coinbti&utm_medium=quiz",  // 가입 링크에 붙일 추적 값
-  CHART_NAME: "EX차트"   // 웹툰 아래 한 줄과 결과 이미지에 쓰는 차트 이름
+  CHART_NAME: "EX차트"   // 페이지 전체(상단, 기능 제목, 웹툰 아래, 결과 이미지)에 쓰는 차트 이름. 가입 버튼 문구는 위 CTA_PRIMARY에서
 };
 /* ========================================================================== */
 const BTI = {
@@ -281,7 +281,7 @@ const BTI = {
     R: ['감정 OFF, 규칙 ON. 기계 같은 실행력', '시장이 바뀌면 규칙도 업데이트가 필요해요'],
     I: ['분위기 읽는 센스가 남다름', '감이 틀린 날을 위한 손절선은 꼭!']
   },
-  // 글자별 맞는 유스메타 차트 기능 (교육 파트와 같은 순서)
+  // 글자별 맞는 차트 기능 (교육 파트와 같은 순서)
   TOOL: {
     S: ['실시간 알람', '상승·하락 시그널을 앱 알림으로 바로 받아 타이밍을 놓치지 않아요', '2부'],
     L: ['블록체인 내비게이션', '고래 자금 유입·유출과 청산 구간으로 큰 흐름을 확인해요', '3부'],
@@ -294,6 +294,7 @@ const BTI = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CODES = Object.keys(BTI.TYPES);
+$('brand').textContent = CONFIG.CHART_NAME;
 const N = BTI.QS.length;
 let answers = [], qi = 0, friend = null;   // friend: 공유 링크를 보낸 친구의 유형
 
@@ -410,7 +411,7 @@ function renderResult(code, {mode, p, vs}){
     ${chemCard(w, '💥 환장 케미', 'var(--down)', BTI.WORST[key(code, w)])}</div>`;
 
   const tools = [code[1], code[0]].map(c => BTI.TOOL[c]);
-  $('tools').innerHTML = `<h3>${esc(name)}에게 딱 맞는 유스메타 차트 기능</h3><ul>${tools.map(t =>
+  $('tools').innerHTML = `<h3>${esc(name)}에게 딱 맞는 ${esc(CONFIG.CHART_NAME)} 기능</h3><ul>${tools.map(t =>
     `<li><b>${esc(t[0])}</b><span class="part">${esc(t[1])} · 교육 ${t[2]}</span></li>`).join('')}</ul>`;
 
   const withUtm = u => u + (u.includes('?') ? '&' : '?') + CONFIG.UTM + '&utm_content=' + code;
