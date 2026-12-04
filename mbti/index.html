@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>나의 투자 MBTI | 유스메타 차트</title>
-<meta name="description" content="4문항 30초, 나의 코인 투자 성향 유형 알아보기">
+<title>코인 BTI | 나의 코인 매매 유형은?</title>
+<meta name="description" content="12문항 1분, 16가지 코인 매매 유형 중 나는? 친구와 케미도 확인해 보세요.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0e0d0b">
-<meta property="og:title" content="나의 투자 MBTI는? | 유스메타 차트">
-<meta property="og:description" content="4문항 30초, 16가지 투자 유형 중 나는 어떤 유형일까?">
+<meta property="og:title" content="코인 BTI | 나는 칼손절 사무라이? 존버 도사?">
+<meta property="og:description" content="12문항 1분, 16가지 코인 매매 유형 중 나는? 친구와 케미 점수도 확인!">
 <link rel="icon" href="../app/icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  :root{--bg:#0e0d0b;--panel:#1a1814;--line:#3a352b;--text:#f3efe6;--muted:#a8a091;--up:#f2b544;--down:#ff5c6c}
+  :root{--bg:#0e0d0b;--panel:#1a1814;--line:#3a352b;--text:#f3efe6;--muted:#a8a091;--up:#f2b544;--down:#ff5c6c;--good:#4fd18b}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
   .bar{border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
@@ -21,7 +21,7 @@
   .bar small{color:var(--muted);font-size:12px}
   main{max-width:520px;margin:0 auto;padding:30px 20px 48px}
   .hidden{display:none!important}
-  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;transition:transform .15s}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:14px;font:inherit;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;transition:transform .15s;text-align:center;padding:0 12px}
   .btn:active{transform:scale(.98)}
   .btn-primary{background:var(--up);color:#1a1306}
   .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
@@ -29,58 +29,104 @@
 
   /* 시작 */
   .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--up);border:1px solid rgba(242,181,68,.4);border-radius:999px;padding:4px 12px;margin-bottom:14px}
-  h1{font-size:32px;line-height:1.3;letter-spacing:-.03em;font-weight:800}
+  h1{font-size:34px;line-height:1.3;letter-spacing:-.03em;font-weight:800}
   h1 em{font-style:normal;color:var(--up)}
-  .sub{color:var(--muted);font-size:16px;margin:10px 0 26px}
-  .preview{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:28px}
-  .preview div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 0;text-align:center;font-size:13px;color:var(--muted)}
-  .preview b{display:block;font-size:20px;color:var(--up)}
+  .sub{color:var(--muted);font-size:16px;margin:10px 0 22px}
+  .peek{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+  .peek span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;color:var(--muted)}
+  .friend-box{border:1px solid var(--up);border-radius:14px;padding:14px 16px;margin-bottom:18px;background:rgba(242,181,68,.08);font-size:15px}
 
   /* 질문 */
   .prog{height:6px;background:var(--panel);border-radius:999px;overflow:hidden;margin-bottom:14px}
   .prog i{display:block;height:100%;background:var(--up);border-radius:999px;transition:width .3s}
   .q-count{font-size:13px;color:var(--muted);margin-bottom:6px}
-  .q h2{font-size:25px;line-height:1.4;letter-spacing:-.02em;margin-bottom:22px}
+  .tease{border:1px dashed var(--up);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px;animation:pop .35s ease-out}
+  .tease b{color:var(--up)}
+  @keyframes pop{from{transform:scale(.94);opacity:0}}
+  .q-emoji{font-size:40px;line-height:1;margin-bottom:10px}
+  .q h2{font-size:24px;line-height:1.4;letter-spacing:-.02em;margin-bottom:22px}
   .choices{display:grid;gap:12px}
   .choice{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--text);font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
-  .choice small{display:block;color:var(--muted);font-weight:400;font-size:14px}
   .choice:hover,.choice.on{border-color:var(--up);background:rgba(242,181,68,.08)}
   .back{display:block;margin:18px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
 
   /* 결과 */
   .card{border:1px solid rgba(242,181,68,.5);border-radius:18px;padding:22px 20px;background:linear-gradient(160deg,rgba(242,181,68,.16),rgba(242,181,68,.02))}
   .card .lbl{font-size:14px;color:var(--up);font-weight:700}
-  .card .emoji{font-size:54px;line-height:1.1;margin-top:8px}
-  .card .name{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:4px 0 14px}
-  .axes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-  .axes div{background:var(--bg);border-radius:10px;padding:8px 0 6px}
-  .axes b{display:block;font-size:24px;line-height:1.1;color:var(--up)}
-  .axes small{font-size:12px;color:var(--muted)}
-  .card .desc{font-size:16px;margin-top:14px}
+  .card .emoji{font-size:64px;line-height:1.1;margin-top:8px}
+  .card .name{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.3;margin:6px 0 2px}
+  .card .code{color:var(--muted);font-size:16px;font-weight:700;letter-spacing:.08em}
+  .card .one{font-size:17px;margin-top:10px}
+  .card .tags{color:var(--up);font-size:13px;margin-top:10px}
+  .bars{display:grid;gap:10px;margin-top:16px}
+  .bars .lr{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:3px}
+  .bars .lr b{color:var(--text)}
+  .bars .track{height:10px;background:var(--bg);border-radius:999px;overflow:hidden}
+  .bars .track i{display:block;height:100%;background:var(--up);border-radius:999px}
+  .bars .track.rev{direction:rtl}
   .sec{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
   .sec h3{font-size:15px;color:var(--up);margin-bottom:8px}
   .sec ul{list-style:none;display:grid;gap:8px;font-size:15px}
   .sec li{padding-left:18px;position:relative}
   .sec li::before{content:"·";position:absolute;left:4px;color:var(--up);font-weight:800}
   .sec .part{color:var(--muted);font-size:13px;display:block}
+  .chem{display:grid;gap:10px}
+  .chem a{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .chem a .e{font-size:30px;line-height:1}
+  .chem a small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+  .chem a .k{font-size:12px;font-weight:800}
+  .vs{text-align:center;border:1px solid var(--up);border-radius:18px;padding:20px;margin-bottom:16px;background:rgba(242,181,68,.08)}
+  .vs .pair{font-size:44px;line-height:1.2}
+  .vs .score{font-size:40px;font-weight:800;color:var(--up);margin-top:6px}
+  .vs p{font-size:16px;margin-top:6px}
+  .vs small{color:var(--muted);font-size:13px}
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .gallery a{display:block;text-align:center;text-decoration:none;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:11px;line-height:1.3}
+  .gallery a.me{border-color:var(--up);color:var(--text)}
+  .gallery a span{display:block;font-size:24px;line-height:1.2}
+  /* 4컷 웹툰 */
+  .toon h3{margin-bottom:12px}
+  .toon .strip{display:grid;gap:10px}
+  .panel{position:relative;height:230px;border-radius:6px;border:3px solid #0a0907;overflow:hidden;box-shadow:0 0 0 1px var(--line);opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s}
+  .panel.in{opacity:1;transform:none}
+  .panel.night{background:radial-gradient(circle at 80% 20%,#2c3f7a,#0b1430 70%)}
+  .panel.room{background:linear-gradient(180deg,#4a3a29,#21190f)}
+  .panel.green{background:radial-gradient(circle at 70% 40%,#22b36b,#0d3b28 75%)}
+  .panel.red{background:radial-gradient(circle at 70% 40%,#d43344,#3d0a10 75%)}
+  .panel.chat{background:linear-gradient(180deg,#b5c9d9,#9db4c6)}
+  .panel.white{background:linear-gradient(180deg,#f1ece0,#cfc7b5)}
+  .panel.red.in{animation:shake .4s .3s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .panel .num{position:absolute;right:8px;bottom:6px;font-size:11px;font-weight:800;color:rgba(255,255,255,.55)}
+  .panel .cap{position:absolute;left:8px;top:8px;max-width:62%;background:#f8f3e6;color:#1a1306;font-size:13px;font-weight:700;padding:3px 8px;border:2px solid #0a0907;line-height:1.4}
+  .panel .who{position:absolute;left:14px;bottom:6px;font-size:84px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+  .panel .props{position:absolute;right:16px;top:58px;font-size:46px;line-height:1;letter-spacing:-4px;white-space:nowrap;text-align:right}
+  .panel .props.many{font-size:34px;top:62px}
+  .panel .sfx{position:absolute;right:12px;top:6px;font-size:30px;font-weight:900;color:var(--up);transform:rotate(-8deg);-webkit-text-stroke:2px #0a0907;paint-order:stroke fill}
+  .panel .bub{position:absolute;left:112px;bottom:58px;max-width:calc(100% - 128px);background:#fff;color:#111;font-size:15px;font-weight:700;padding:9px 13px;border-radius:18px;border:2px solid #0a0907;line-height:1.4}
+  .panel .bub::after{content:"";position:absolute;left:-12px;bottom:12px;border:7px solid transparent;border-right:11px solid #0a0907}
+  .panel .bub::before{content:"";position:absolute;left:-7px;bottom:13px;border:6px solid transparent;border-right:9px solid #fff;z-index:1}
   .cta{margin-top:20px;display:grid;gap:10px}
-  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#24211b;border:1px solid var(--up);color:var(--text);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#24211b;border:1px solid var(--up);color:var(--text);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
   .toast.show{opacity:1}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+  .modal img{max-width:100%;max-height:68vh;border-radius:12px;border:1px solid var(--line)}
+  .modal p{color:var(--muted);font-size:14px;text-align:center}
+  .modal .btn{max-width:360px}
   footer{max-width:520px;margin:0 auto;padding:20px 20px 40px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
-<header class="bar"><div class="in"><div class="logo">YOUTH <b>META</b></div><small>유스메타 차트</small></div></header>
+<header class="bar"><div class="in"><div class="logo">COIN <b>BTI</b></div><small>유스메타 차트</small></div></header>
 
 <main>
   <!-- 시작 -->
   <section id="intro">
-    <span class="tag">4문항 · 30초</span>
-    <h1>나의<br><em>투자 MBTI</em>는?</h1>
-    <p class="sub">단기·장기, 차트·뉴스, 공격·방어, 원칙·감각<br>16가지 유형 중 나와 맞는 매매 스타일을 찾아보세요.</p>
-    <div class="preview">
-      <div><b>S·L</b>보유 기간</div><div><b>C·N</b>판단 근거</div><div><b>A·D</b>위험 성향</div><div><b>R·I</b>매매 기준</div>
-    </div>
+    <div class="friend-box hidden" id="friendBox"></div>
+    <span class="tag">12문항 · 1분</span>
+    <h1>나의<br><em>코인 BTI</em>는?</h1>
+    <p class="sub">새벽 3시 -30% 알림, 단톡방 "이거 간다🚀" 링크…<br>그 순간의 나를 보면 매매 유형이 보여요.</p>
+    <div class="peek"><span>🔪 칼손절 사무라이</span><span>🦈 고래 따라다니는 빨판상어</span><span>🐢 분할매수 거북이</span><span>🏔️ 존버 도사</span><span>+ 12유형</span></div>
     <button class="btn btn-primary" id="start">테스트 시작하기</button>
   </section>
 
@@ -88,24 +134,32 @@
   <section id="quiz" class="hidden">
     <div class="prog"><i id="bar"></i></div>
     <div class="q-count" id="count"></div>
-    <div class="q"><h2 id="qh"></h2><div class="choices" id="choices"></div></div>
+    <div class="tease hidden" id="tease"></div>
+    <div class="q"><div class="q-emoji" id="qe"></div><h2 id="qh"></h2><div class="choices" id="choices"></div></div>
     <button class="back" id="back">이전 질문</button>
   </section>
 
   <!-- 결과 -->
   <section id="result" class="hidden" aria-live="polite">
+    <div class="vs hidden" id="vs"></div>
     <div class="card" id="card"></div>
+    <div class="row" id="mineBtns">
+      <button class="btn btn-primary" id="save">📸 결과 이미지 저장</button>
+      <button class="btn btn-primary" id="share">💞 친구와 케미 보기</button>
+    </div>
+    <div class="sec toon" id="toon"></div>
+    <div class="sec" id="relate"></div>
     <div class="sec" id="good"></div>
+    <div class="sec" id="chem"></div>
     <div class="sec" id="tools"></div>
     <div class="cta" id="cta"></div>
-    <div class="row">
-      <button class="btn btn-ghost" id="share">결과 공유하기</button>
-      <button class="btn btn-ghost" id="retry">다시 하기</button>
-    </div>
+    <div class="sec"><h3>16유형 구경하기</h3><div class="gallery" id="gallery"></div></div>
+    <div class="row"><button class="btn btn-ghost" id="retry">다시 하기</button><button class="btn btn-ghost" id="share2">링크 공유</button></div>
   </section>
 </main>
-<footer>재미로 보는 투자 성향 테스트이며, 투자 권유나 수익을 보장하지 않습니다. 투자 판단의 책임은 투자자 본인에게 있습니다.</footer>
+<footer>재미로 보는 테스트예요. 투자 권유가 아니며 수익을 보장하지 않습니다. 투자 판단의 책임은 투자자 본인에게 있습니다.</footer>
 <div class="toast" id="toast"></div>
+<div class="modal hidden" id="modal"></div>
 
 <script>
 /* ================= 설정: 나중에 행사·캠페인에 맞게 바꿔 쓰기 ================= */
@@ -114,45 +168,96 @@ const CONFIG = {
   CTA_PRIMARY: {label: "유스메타 차트 무료로 시작하기", url: "https://youthmeta.co.kr/account/register.php"},
   CTA_KAKAO:   {label: "💬 오픈채팅방에서 시황 받기",   url: "https://open.kakao.com/o/gpAmpOZi"},
   CTA_APP:     {label: "📲 홈 화면에 차트 바로가기",     url: "../app/"},
-  UTM: "utm_source=mbti&utm_medium=quiz"   // 가입 링크에 붙일 추적 값
+  UTM: "utm_source=coinbti&utm_medium=quiz"   // 가입 링크에 붙일 추적 값
 };
 /* ========================================================================== */
-const MBTI = {
+const BTI = {
+  // 축 순서: 0 단기/장기, 1 차트/뉴스, 2 공격/방어, 3 원칙/감각. a = 앞 글자, b = 뒤 글자
+  AX: [['S', 'L', '단기', '장기'], ['C', 'N', '차트', '뉴스'], ['A', 'D', '공격', '방어'], ['R', 'I', '원칙', '감각']],
   QS: [
-    {h: '코인을 사면<br>보통 얼마나 들고 있나요?', a: ['S', '며칠 안에 판다', '짧게 수익 내고 빠지기'], b: ['L', '몇 주~몇 달 이상', '큰 흐름을 끝까지']},
-    {h: '살지 말지 정할 때<br>먼저 보는 것은?', a: ['C', '차트 모양과 지표', '가격이 말해 준다'], b: ['N', '뉴스와 프로젝트 소식', '이유가 있어야 산다']},
-    {h: '내 코인이 갑자기 10% 급등!<br>나는?', a: ['A', '더 간다, 추가 매수', '기회는 잡아야지'], b: ['D', '일단 일부 수익 챙기기', '지키는 게 먼저']},
-    {h: '사고팔 때<br>나의 기준은?', a: ['R', '미리 정한 규칙과 손절선', '계획대로 기계처럼'], b: ['I', '그때그때 흐름과 감', '시장 분위기를 읽는다']}
+    {x: 0, e: '⏰', h: '새벽 3시,<br>보유 코인 <b>-30% 알림</b>이 울렸다', a: '벌떡 일어나 차트부터 켠다', b: '못 본 척 잔다. 아침엔 회복돼 있겠지'},
+    {x: 1, e: '📈', h: '처음 보는 코인이<br><b>급등 1위</b>에 떴다. 제일 먼저 여는 건?', a: '차트. 거래량이랑 캔들부터 본다', b: '검색창. "○○코인 왜 오름"'},
+    {x: 2, e: '💸', h: '<b>월급</b>이 들어왔다.<br>코인 계좌엔?', a: '"기회는 지금뿐" 크게 넣는다', b: '정해 둔 금액만 넣는다'},
+    {x: 3, e: '👆', h: '<b>매수 버튼</b> 누르기 직전의 나는?', a: '진입가·손절가를 메모장에 적어 둔다', b: '"느낌 왔다" 일단 누른다'},
+    {x: 0, e: '🍗', h: '산 코인이 하루 만에<br><b>+15%</b>', a: '익절! 오늘 치킨은 확정', b: '이제 시작이다. 그냥 둔다'},
+    {x: 1, e: '🚀', h: '친구가 단톡방에<br><b>"이거 간다🚀"</b> 링크를 보냈다', a: '차트부터 까 본다', b: '기사랑 프로젝트 정보부터 읽는다'},
+    {x: 2, e: '🔥', h: '<b>불장</b>이다.<br>단톡방이 수익 인증으로 도배됐다', a: '나도 탄다. 비중 확 늘린다', b: '오히려 조금 팔아 현금을 챙긴다'},
+    {x: 3, e: '🚨', h: '가격이 <b>손절선</b>에 닿았다', a: '규칙은 규칙. 바로 판다', b: '"한 번만 더 기다려 볼까…"'},
+    {x: 0, e: '📱', h: '나의 하루<br><b>코인 앱 사용 시간</b>은?', a: '하루 종일. 알림은 항상 ON', b: '일주일에 한 번 보면 많이 본 거'},
+    {x: 1, e: '🧭', h: '내가 제일 믿는<br><b>신호</b>는?', a: '지지선·거래량 같은 차트 신호', b: '업그레이드·상장 같은 소식'},
+    {x: 2, e: '👛', h: '내 <b>지갑 스타일</b>은?', a: '확신 있는 2~3개에 몰빵', b: '여러 개 나눠 담기'},
+    {x: 3, e: '📝', h: '매매가 끝난 뒤의 나는?', a: '매매일지를 쓴다', b: '결과는 잊고 다음 판으로'}
   ],
-  AXIS: {S: '단기', L: '장기', C: '차트', N: '뉴스', A: '공격', D: '방어', R: '원칙', I: '감각'},
+  // [캐릭터, 이름, 한 줄, 이런 적 있죠? 3개]
   TYPES: {
-    SCAR: ['🎯', '스나이퍼', '차트 신호가 뜨면 정해 둔 자리에서 짧고 과감하게 쏩니다.'],
-    SCAI: ['⚡', '번개 서퍼', '차트의 파도를 감으로 올라타는 순간 승부사입니다.'],
-    SCDR: ['🛡️', '칼손절 장인', '짧게 먹고 손절선은 반드시 지키는 단타 수비수입니다.'],
-    SCDI: ['🦊', '눈치 빠른 여우', '차트 분위기를 읽고 조금씩 치고 빠집니다.'],
-    SNAR: ['🏎️', '속보 레이서', '뉴스가 뜨면 미리 세운 시나리오대로 바로 진입합니다.'],
-    SNAI: ['🔥', '이슈 헌터', '뜨거운 이슈를 남보다 먼저 감으로 잡아냅니다.'],
-    SNDR: ['📡', '레이더 관제사', '쏟아지는 뉴스를 걸러 확실한 것만 짧게 가져갑니다.'],
-    SNDI: ['🐿️', '신중한 다람쥐', '소식에 민감하지만 작게, 조심스럽게 움직입니다.'],
-    LCAR: ['🏗️', '추세 설계자', '큰 추세를 차트로 확인하고 계획대로 크게 싣습니다.'],
-    LCAI: ['🐋', '고래 추적자', '큰돈의 흐름을 감으로 읽고 묵직하게 버팁니다.'],
-    LCDR: ['🐢', '분할매수 거북이', '차트로 구간을 정해 나눠 사고 느긋하게 기다립니다.'],
-    LCDI: ['🌳', '느긋한 정원사', '좋은 자리에 심어 두고 차분히 자라길 지켜봅니다.'],
-    LNAR: ['🧭', '내러티브 전략가', '큰 테마를 공부하고 계획대로 크게 베팅합니다.'],
-    LNAI: ['🚀', '비전 투자자', '미래를 믿고 과감하게, 오래 갑니다.'],
-    LNDR: ['📚', '가치 분석가', '펀더멘털을 따져 보고 안전하게 모아 갑니다.'],
-    LNDI: ['🏔️', '묵묵한 수행자', '믿는 코인을 조용히, 오래 들고 갑니다.']
+    SCAR: ['🎯', '타점 장인 스나이퍼', '내 자리 오면 쏜다. 안 오면 하루 종일 안 쏜다', ['가격 알림을 20개쯤 걸어 둠', '타점 놓치면 "다음 버스 기다린다"며 사실 하루 종일 차트 봄', '남의 매수 인증 보면 "그 자리에서?" 소리가 먼저 나옴']],
+    SCAI: ['🏄', '1분봉 위의 서퍼', '파도 보이면 일단 올라탄다', ['화장실 다녀오는 사이 매매 3번', '눈을 감아도 빨간 캔들 파란 캔들이 보임', '"느낌 왔다"가 매수 근거의 90%']],
+    SCDR: ['🔪', '칼손절 사무라이', '손절은 칼같이, 미련은 0', ['손절하고 나서 오르는 걸 보는 게 일상', '"-2%면 무조건 컷" 하고 스스로 칭찬함', '수익은 소소한데 매매 횟수는 친구 중 1등']],
+    SCDI: ['🦊', '눈치 100단 여우', '분위기 보다가 살짝 먹고 튄다', ['단톡방 분위기로 탈출 타이밍을 잡음', '좌우명: "조금만 먹자"', '남들 물릴 때 이미 나와 있음 (가끔 너무 일찍)']],
+    SNAR: ['🏎️', '속보 0.1초 반응러', '뉴스 뜨면 손가락이 먼저 나간다', ['뉴스 알림 켜 둔 앱만 5개', '기사 제목만 보고 이미 진입 완료', '오보 하나에 그날 기분 끝']],
+    SNAI: ['🔥', '단톡방 떡상 헌터', '"이거 간다" 링크는 항상 내가 1등', ['"이거 간다"를 일주일에 3번 말함', '테마 갈아타는 속도는 업계 최고', '친구들이 내 링크를 무서워함']],
+    SNDR: ['📡', '찌라시 걸러내는 레이더', '근거 없으면 안 움직인다', ['루머 받으면 출처부터 찾음', '남들 다 탈 때 "근거는?"부터 물어봄', '확인하는 사이 이미 올라 버린 적 있음']],
+    SNDI: ['🐿️', '도토리 모으는 다람쥐', '소식엔 빠르지만 금액은 도토리만큼', ['일단 소액으로 맛만 봄', '오르면 "더 살걸", 내리면 "조금 사길 잘했다"', '지갑에 코인 종류만 20개']],
+    LCAR: ['🛗', '불장 엘리베이터 탑승객', '추세 확인되면 크게 타고 끝까지 간다', ['이동평균선 정배열 보면 설렘', '추세 꺾이기 전엔 절대 안 내림', '횡보장에선 잠수 탐']],
+    LCAI: ['🦈', '고래 따라다니는 빨판상어', '큰손이 사면 나도 산다', ['"고래 지갑 움직였다" 뉴스에 심장이 뜀', '거래량 터지면 나도 같이 터짐', '고래가 안 팔면 나도 안 팜']],
+    LCDR: ['🐢', '물타기 아니고 분할매수 거북이', '떨어지면 오히려 신난다', ['"이건 물타기가 아니라 분할매수야" (진지함)', '매수 구간을 1·2·3차로 적어 둠', '폭락 뉴스에 장바구니부터 엶']],
+    LCDI: ['🌳', '앱 삭제형 정원사', '심어 두고 앱을 지운다', ['거래소 비밀번호를 까먹음', '1년 만에 앱 열어 보고 깜짝', '단타 치는 친구를 안쓰러운 눈으로 봄']],
+    LNAR: ['🧭', '백서 정독 전략가', '큰 그림 그리고 크게 베팅', ['백서를 끝까지 읽은 몇 안 되는 사람', '테마별 엑셀 정리는 기본', '"사이클 설명해 줄게" 시작하면 30분']],
+    LNAI: ['🚀', '가즈아 우주비행사', '미래를 믿고 끝까지 간다', ['"이건 10년 뒤 무조건 간다"', '-50%는 "할인 기간"이라 부름', '미래 이야기하면 눈이 반짝']],
+    LNDR: ['📚', '펀더멘털 도서관장', '왜 오르는지 모르면 안 산다', ['프로젝트 팀원 이력까지 찾아봄', '수익보다 "왜 올랐는지"가 더 궁금', '친구들의 코인 상담 창구']],
+    LNDI: ['🏔️', '물려도 장투라 우기는 존버 도사', '존버는 승리한다를 진심으로 믿는다', ['"나 원래 장투였어" (원래 단타였음)', '차트 안 봄. 멘탈 지킴', '하락장 단톡방의 정신적 지주']]
+  },
+  // 찰떡: 차트·뉴스와 공격·방어가 반대 / 환장: 단기·장기와 원칙·감각이 반대
+  BEST: {
+    'SCAR-SNDR': '스나이퍼가 쏘기 전에 레이더가 "그 뉴스 가짜야" 걸러 줌',
+    'SCAI-SNDI': '서퍼가 파도를 타면 다람쥐가 수익을 도토리처럼 챙겨 둠',
+    'SCDR-SNAR': '반응러가 먼저 뛰고 사무라이가 손절선을 그어 줌',
+    'SCDI-SNAI': '헌터가 떡상 냄새를 맡으면 여우가 탈출 타이밍을 알려 줌',
+    'LCAR-LNDR': '도서관장이 "좋은 코인"을 찾고 탑승객이 "지금 탈 때"를 정함',
+    'LCAI-LNDI': '빨판상어가 고래 소식을 물어 오면 존버 도사가 끝까지 들고 감',
+    'LCDR-LNAR': '전략가의 큰 그림 + 거북이의 분할매수 = 계획 완성',
+    'LCDI-LNAI': '우주비행사가 꿈을 꾸고 정원사가 묵묵히 물을 줌'
+  },
+  WORST: {
+    'LCAI-SCAR': '"손절가 어디야?" / "고래가 아직 안 팔았어." 대화 종료',
+    'LCAR-SCAI': '서퍼는 1분봉, 탑승객은 주봉. 같은 차트 보고 정반대 결론',
+    'LCDI-SCDR': '사무라이가 "-2%다, 팔아!" 할 때 정원사는 앱도 안 열어 봄',
+    'LCDR-SCDI': '여우는 이미 탈출, 거북이는 "여기서 더 사야지"',
+    'LNAI-SNAR': '반응러는 오보에 손절, 우주비행사는 "10년 뒤엔 상관없어"',
+    'LNAR-SNAI': '헌터의 "이거 간다" 링크에 전략가가 30분짜리 반박 답장',
+    'LNDI-SNDR': '레이더 "근거는?" / 존버 도사 "근거는 믿음."',
+    'LNDR-SNDI': '다람쥐는 코인 20개, 도서관장은 1개를 3달 연구. 서로 이해 불가'
+  },
+  // 4컷 웹툰: [배경, 소품 이모지, 효과음, 내레이션, 말풍선]. 주인공은 유형 캐릭터
+  // 배경: night 밤 / room 방 / green 떡상 / red 떡락 / chat 단톡방 / white 공부
+  TOON: {
+    SCAR: [['room','📱📈','','오전 9시. 목표 타점까지 -3%','오늘 내 자리 오면 쏜다.'],['room','🍜','','점심도 차트 앞에서','아직… 아직 아니야…'],['night','⏰📉','두근','밤 11시. 드디어 타점 도착','지금이다!! 발사!!'],['red','📱','','…알고 보니','이거 다른 코인 차트였네?']],
+    SCAI: [['room','🚽📱','','화장실 가는 길','잠깐, 파도 왔다'],['green','📈🌊','촤아악','1분 만에 +2%','느낌 왔다! 올라탄다!'],['red','📉🌊','철썩','다음 1분','어… 파도가 나를 탔네'],['room','🧻','','화장실 30분째','한 판만 더…']],
+    SCDR: [['room','📉','스윽','-2% 도달','규칙은 규칙. 베겠다.'],['room','✂️💸','싹둑','손절 완료','미련 따위 없다…'],['green','🚀📈','떡상','10분 뒤 +40%','……'],['night','🍵','','그날 밤','손절은… 옳았다. (눈물 한 방울)']],
+    SCDI: [['chat','💬💬💬','','단톡방이 슬슬 뜨거워진다','분위기 보니 지금 타야겠군'],['green','📈','','+5%','딱 여기까지. 먹고 튄다~'],['green','🚀🚀','','다음 날 +80%','……'],['chat','💬','','"여우야 그거 아직 들고 있지?"','(조용히 단톡방 나가기)']],
+    SNAR: [['night','📰⚡','띠링!','속보 알림','"○○코인 대형 상장 확정"'],['room','👆','타다닥','0.1초 뒤','읽기 전에 이미 매수 완료!'],['red','📰','','5분 뒤','"[정정] 상장 아님"'],['room','😇','','','…알림 끄는 법 아는 사람?']],
+    SNAI: [['chat','🔗','','오늘도 단톡방 1등','이거 간다🚀🚀🚀'],['chat','💬','','친구들 반응','"지난주에도 그 말 했잖아"'],['green','🚀','','근데 이번엔 진짜 감','봤지?! 봤지?!!'],['chat','📸','','수익 인증 올리려다가','…나도 안 샀네']],
+    SNDR: [['chat','🔗','','단톡방에 루머 등장','출처 확인 들어간다'],['white','🔍📄','','공식 블로그, 깃허브, 공시까지','음… 사실이네'],['green','🚀📈','','확인하는 사이','이미 +60%'],['room','📡','','','다음 루머는 빨리 확인한다…']],
+    SNDI: [['room','🌰','','소식 듣고 출동','일단 도토리 하나만…'],['green','📈🌰','','+50%','더 살걸!!!'],['red','📉🌰','','다른 코인은 -50%','조금만 사길 잘했다~'],['room','🌰🌰🌰🌰','','지갑을 열어 보니','…코인이 몇 개였더라? (총 23종)']],
+    LCAR: [['white','📊','','이동평균선 정배열 확인','엘리베이터 탑니다~'],['green','📈','띵','10층, 20층, 30층','안 내립니다. 꼭대기까지!'],['night','💤','덜컹','횡보장 3개월','(엘리베이터 멈춤. 잠수 중)'],['green','📈','띵','다시 출발','역시 기다리면 온다니까']],
+    LCAI: [['night','🐋','','"고래 지갑 1만 개 이동"','고래님 가시는 데 저도 갑니다'],['green','🐋📈','','고래 따라 매수','붙어만 있으면 산다!'],['red','🐋💨','슈욱','고래 하차','어…? 고래님…? 어디 가세요?'],['red','🌊','','혼자 남은 바다','다음 고래 구합니다']],
+    LCDR: [['red','📉','','-20%','오 할인이다. 1차 매수'],['red','📉📉','','-40%','2차 매수. 계획대로야'],['chat','💬','','친구: "너 그거 물타기잖아"','물타기 아니고 분할매수라니까?!'],['green','📈','','6개월 뒤','평단… 회복… 했…다…']],
+    LCDI: [['room','🌱📱','','어느 봄날','좋은 데 심었다. 앱 삭제!'],['room','🍂❄️','','계절이 몇 번 바뀌고','(친구들 단타 소식에도 평온)'],['room','🔑❓','','1년 뒤 앱 재설치','…비밀번호가 뭐였지?'],['green','🌳💰','','겨우 로그인','어? 나무가 자랐네?']],
+    LNAR: [['white','📄📄📄','','백서 200쪽 정독','이 프로젝트, 사이클이 보인다'],['white','📊','','엑셀 시트 12개','1단계 매집, 2단계…'],['chat','💬','','친구: "그래서 사, 말아?"','그걸 설명하려면 30분 필요해'],['chat','😴','','30분 뒤 (친구 잠듦)','…그래서 사이클이란 말이지']],
+    LNAI: [['red','📉','','-50%','할인 기간 시작!'],['night','🌕✨','','','이건 10년 뒤 무조건 간다'],['chat','💬','','가족: "그 코인 어떻게 됐어?"','지금 우주로 가는 중이야'],['night','🛰️','','현재 위치: 발사대','카운트다운 중… 10… 9…']],
+    LNDR: [['white','🔍','','코인 하나 공부 시작','팀원 이력부터 보자'],['white','📚📚','','3달 뒤','토큰 분배, 로드맵, 깃허브 커밋까지 끝'],['green','📈','','그사이','이미 3배'],['chat','💬','','"관장님, 그 코인 어때요?"','좋은 코인이야. (이미 올랐지만)']],
+    LNDI: [['room','📈','','처음엔 단타였다','이번만 짧게 먹고 나온다'],['red','📉','','-60%','……'],['room','🧘','','마음을 다스린다','나는 원래 장투였어'],['chat','💬','','하락장 단톡방','존버는 승리한다. 다들 차트 끄고 자']]
   },
   // 글자별 강점 / 조심할 점
   TRAIT: {
-    S: ['빠른 판단과 실행력', '잦은 매매로 수수료·피로가 쌓이기 쉬워요'],
-    L: ['큰 흐름을 견디는 인내심', '중간 급락에 대응이 늦을 수 있어요'],
-    C: ['가격과 지표로 판단하는 객관성', '뉴스 한 방에 지표가 무너질 때가 있어요'],
-    N: ['시장 이슈를 읽는 감각', '소문에 사고 뉴스에 파는 함정을 조심하세요'],
-    A: ['기회를 놓치지 않는 과감함', '추격 매수와 몰빵은 금물이에요'],
-    D: ['손실을 줄이는 리스크 관리', '좋은 자리에서도 망설이다 놓칠 수 있어요'],
-    R: ['감정에 휘둘리지 않는 원칙', '시장이 바뀌면 규칙도 점검이 필요해요'],
-    I: ['분위기를 읽는 유연함', '감이 틀린 날을 대비한 손절선을 꼭 정하세요']
+    S: ['손가락이 빠름. 타이밍 승부에 강해요', '수수료가 수익을 몰래 먹고 있을 수 있어요'],
+    L: ['멘탈이 단단함. 흔들려도 안 내려요', '내려야 할 때도 안 내릴 수 있어요'],
+    C: ['차트가 하는 말을 듣는 객관파', '뉴스 한 방에 차트가 박살 나는 날도 있어요'],
+    N: ['이슈 냄새를 남보다 먼저 맡아요', '소문에 사서 뉴스에 물리는 거 조심!'],
+    A: ['기회 앞에서 망설이지 않는 과감함', '추격 매수·몰빵은 통장 건강에 해로워요'],
+    D: ['잃지 않는 게 이기는 거라는 걸 알아요', '좋은 자리에서도 쫄다가 놓칠 수 있어요'],
+    R: ['감정 OFF, 규칙 ON. 기계 같은 실행력', '시장이 바뀌면 규칙도 업데이트가 필요해요'],
+    I: ['분위기 읽는 센스가 남다름', '감이 틀린 날을 위한 손절선은 꼭!']
   },
   // 글자별 맞는 유스메타 차트 기능 (교육 파트와 같은 순서)
   TOOL: {
@@ -166,68 +271,233 @@ const MBTI = {
 (() => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let answers = [], qi = 0;
+const CODES = Object.keys(BTI.TYPES);
+const N = BTI.QS.length;
+let answers = [], qi = 0, friend = null;   // friend: 공유 링크를 보낸 친구의 유형
+
+const flip = (code, idx) => [...code].map((c, i) => idx.includes(i) ? (c === BTI.AX[i][0] ? BTI.AX[i][1] : BTI.AX[i][0]) : c).join('');
+const key = (a, b) => [a, b].sort().join('-');
+const bestOf = c => flip(c, [1, 2]), worstOf = c => flip(c, [0, 3]);
+const tagOf = c => '#' + BTI.TYPES[c][1].replace(/\s/g, '');
+
+function chemistry(a, b){
+  if (a === b) return [80, '🪞', '거울 보는 느낌. 같이 물리고 같이 버티는 사이'];
+  if (bestOf(a) === b) return [95, '💞', BTI.BEST[key(a, b)]];
+  if (worstOf(a) === b) return [23, '💥', BTI.WORST[key(a, b)]];
+  const same = [...a].filter((c, i) => c === b[i]).length;
+  return [
+    [41, '🧲', '완전 반대. 같이 하면 리스크 분산 하나는 확실'],
+    [58, '🤝', '서로 신기해하는 사이. 배울 게 많음'],
+    [67, '⚖️', '반은 통하고 반은 싸움. 적당히 건강한 사이'],
+    [86, '👯', '거의 쌍둥이. 단톡방 의견이 너무 잘 맞아서 오히려 불안']
+  ][same];
+}
 
 function show(id){ ['intro','quiz','result'].forEach(x => $(x).classList.toggle('hidden', x !== id)); window.scrollTo(0, 0); }
 
+/* ---------- 질문 ---------- */
+function counts(){ // 축마다 앞 글자를 고른 수
+  const k = [0, 0, 0, 0], n = [0, 0, 0, 0];
+  answers.forEach((v, i) => { const x = BTI.QS[i].x; n[x]++; if (v === 'a') k[x]++; });
+  return [k, n];
+}
 function renderQ(){
-  const q = MBTI.QS[qi];
-  $('bar').style.width = (qi / MBTI.QS.length * 100) + '%';
-  $('count').textContent = `질문 ${qi + 1} / ${MBTI.QS.length}`;
+  const q = BTI.QS[qi];
+  $('bar').style.width = (qi / N * 100) + '%';
+  $('count').textContent = `질문 ${qi + 1} / ${N}`;
+  $('qe').textContent = q.e;
   $('qh').innerHTML = q.h;
-  $('choices').innerHTML = [q.a, q.b].map(c =>
-    `<button class="choice${answers[qi] === c[0] ? ' on' : ''}" data-v="${c[0]}">${esc(c[1])}<small>${esc(c[2])}</small></button>`).join('');
+  $('choices').innerHTML = ['a', 'b'].map(v =>
+    `<button class="choice${answers[qi] === v ? ' on' : ''}" data-v="${v}">${esc(q[v])}</button>`).join('');
   $('back').classList.toggle('hidden', qi === 0);
+  // 6문항을 마치면 중간 떡밥
+  const tease = $('tease');
+  if (qi === N / 2) {
+    const [k] = counts();
+    const lean = [0, 1].map(x => k[x] === 1 ? null : BTI.AX[x][k[x] >= 2 ? 2 : 3]);
+    tease.innerHTML = lean.every(v => !v) ? '벌써 반! 아직 <b>반반</b>이에요 👀 끝까지 가 봐야 알아요'
+      : `벌써 반! 지금까지 당신은 <b>${lean.filter(Boolean).join(' · ')}파</b>에 가까워요 👀`;
+    tease.classList.remove('hidden');
+  } else tease.classList.add('hidden');
 }
 $('choices').addEventListener('click', e => {
   const b = e.target.closest('.choice'); if (!b) return;
   answers[qi] = b.dataset.v; b.classList.add('on');
-  setTimeout(() => { if (qi < MBTI.QS.length - 1) { qi++; renderQ(); } else finish(answers.join('')); }, 220);
+  setTimeout(() => { if (qi < N - 1) { qi++; renderQ(); } else finish(); }, 220);
 });
 $('back').onclick = () => { if (qi > 0) { qi--; renderQ(); } };
-$('start').onclick = () => { answers = []; qi = 0; renderQ(); show('quiz'); };
-$('retry').onclick = () => { history.replaceState(null, '', location.pathname); $('start').onclick(); };
+function startQuiz(){ answers = []; qi = 0; renderQ(); show('quiz'); }
+$('start').onclick = startQuiz;
+$('retry').onclick = () => { friend = null; history.replaceState(null, '', location.pathname); $('friendBox').classList.add('hidden'); startQuiz(); };
 
-function finish(code){
-  history.replaceState(null, '', '?t=' + code);
-  renderResult(code, false);
+function finish(){
+  const [k] = counts();
+  const code = k.map((v, x) => BTI.AX[x][v >= 2 ? 0 : 1]).join('');
+  const p = k.join('');
+  history.replaceState(null, '', `?t=${code}&p=${p}` + (friend ? `&vs=${friend}` : ''));
+  renderResult(code, {mode: 'mine', p, vs: friend});
 }
-function renderResult(code, shared){
-  const [emoji, name, desc] = MBTI.TYPES[code];
-  $('card').innerHTML = `<div class="lbl">${shared ? '친구의 투자 MBTI' : '나의 투자 MBTI'}</div>
-    <div class="emoji">${emoji}</div><div class="name">${esc(name)} <span style="color:var(--muted);font-size:18px">${code}</span></div>
-    <div class="axes">${[...code].map(c => `<div><b>${c}</b><small>${MBTI.AXIS[c]}</small></div>`).join('')}</div>
-    <p class="desc">${esc(desc)}</p>`;
-  $('good').innerHTML = `<h3>강점</h3><ul>${[...code].map(c => `<li>${esc(MBTI.TRAIT[c][0])}</li>`).join('')}</ul>
-    <h3 style="margin-top:14px">조심할 점</h3><ul>${[code[2], code[3]].map(c => `<li>${esc(MBTI.TRAIT[c][1])}</li>`).join('')}</ul>`;
-  const tools = [code[1], code[0]].map(c => MBTI.TOOL[c]);
+
+/* ---------- 결과 ---------- */
+function validP(code, p){ return /^[0-3]{4}$/.test(p || '') && [...p].every((v, x) => (+v >= 2) === (code[x] === BTI.AX[x][0])); }
+
+function renderResult(code, {mode, p, vs}){
+  const [emoji, name, one, relate] = BTI.TYPES[code];
+  const mine = mode === 'mine';
+  const label = {mine: '나의 코인 BTI', friend: '친구의 코인 BTI', view: '코인 BTI 유형 구경'}[mode];
+
+  // 친구와 케미
+  if (mine && vs && BTI.TYPES[vs]) {
+    const [score, icon, line] = chemistry(code, vs);
+    $('vs').innerHTML = `<small>나 × 친구 케미</small><div class="pair">${BTI.TYPES[code][0]} × ${BTI.TYPES[vs][0]}</div>
+      <div class="score">${icon} ${score}점</div><p>${esc(line)}</p>
+      <small>나: ${esc(name)} · 친구: ${esc(BTI.TYPES[vs][1])}</small>`;
+    $('vs').classList.remove('hidden');
+  } else $('vs').classList.add('hidden');
+
+  const bars = validP(code, p) ? `<div class="bars">${[...p].map((v, x) => {
+    const pa = Math.round(+v / 3 * 100), ax = BTI.AX[x];
+    return `<div><div class="lr"><span>${pa >= 50 ? `<b>${ax[2]} ${pa}%</b>` : `${ax[2]} ${pa}%`}</span><span>${pa < 50 ? `<b>${ax[3]} ${100 - pa}%</b>` : `${ax[3]} ${100 - pa}%`}</span></div>
+      <div class="track${pa < 50 ? ' rev' : ''}"><i style="width:${Math.max(pa, 100 - pa)}%"></i></div></div>`;
+  }).join('')}</div>` : '';
+  $('card').innerHTML = `<div class="lbl">${label}</div>
+    <div class="emoji">${emoji}</div><div class="name">${esc(name)}</div><div class="code">${code}</div>
+    <p class="one">${esc(one)}</p>${bars}
+    <div class="tags">#코인BTI ${esc(tagOf(code))} #${code}</div>`;
+
+  $('mineBtns').classList.toggle('hidden', !mine);
+  $('share2').classList.toggle('hidden', !mine);
+  $('toon').innerHTML = `<h3>🎬 ${esc(name)}의 하루 · 4컷 웹툰</h3><div class="strip">${BTI.TOON[code].map(([bg, props, sfx, cap, bub], i) =>
+    `<div class="panel ${bg}">${cap ? `<div class="cap">${esc(cap)}</div>` : ''}${sfx ? `<div class="sfx">${esc(sfx)}</div>` : ''}
+      <div class="props${[...props].filter(ch => /\p{Extended_Pictographic}/u.test(ch)).length > 2 ? ' many' : ''}">${props}</div><div class="who">${emoji}</div><div class="bub">${esc(bub)}</div><div class="num">${i + 1}</div></div>`).join('')}</div>`;
+  const panels = $('toon').querySelectorAll('.panel');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .35});
+    panels.forEach(p => io.observe(p));
+  } else panels.forEach(p => p.classList.add('in'));
+  $('relate').innerHTML =`<h3>이런 적 있죠? 😏</h3><ul>${relate.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`;
+  $('good').innerHTML = `<h3>강점</h3><ul>${[...code].map(c => `<li>${esc(BTI.TRAIT[c][0])}</li>`).join('')}</ul>
+    <h3 style="margin-top:14px">조심할 점</h3><ul>${[code[2], code[3]].map(c => `<li>${esc(BTI.TRAIT[c][1])}</li>`).join('')}</ul>`;
+
+  const b = bestOf(code), w = worstOf(code);
+  const chemCard = (c, kind, color, line) => `<a href="?t=${c}&v=1"><span class="e">${BTI.TYPES[c][0]}</span><span>
+    <span class="k" style="color:${color}">${kind}</span><br><b>${esc(BTI.TYPES[c][1])}</b><small>${esc(line)}</small></span></a>`;
+  $('chem').innerHTML = `<h3>궁합</h3><div class="chem">
+    ${chemCard(b, '💞 찰떡 케미', 'var(--good)', BTI.BEST[key(code, b)])}
+    ${chemCard(w, '💥 환장 케미', 'var(--down)', BTI.WORST[key(code, w)])}</div>`;
+
+  const tools = [code[1], code[0]].map(c => BTI.TOOL[c]);
   $('tools').innerHTML = `<h3>${esc(name)}에게 딱 맞는 유스메타 차트 기능</h3><ul>${tools.map(t =>
     `<li><b>${esc(t[0])}</b><span class="part">${esc(t[1])} · 교육 ${t[2]}</span></li>`).join('')}</ul>`;
+
   const withUtm = u => u + (u.includes('?') ? '&' : '?') + CONFIG.UTM + '&utm_content=' + code;
   $('cta').innerHTML = [
-    shared && `<button class="btn btn-primary" id="mine">나도 테스트하기</button>`,
-    CONFIG.CTA_PRIMARY.url && `<a class="btn ${shared ? 'btn-ghost' : 'btn-primary'}" target="_blank" rel="noopener" href="${esc(withUtm(CONFIG.CTA_PRIMARY.url))}">${esc(CONFIG.CTA_PRIMARY.label)}</a>`,
+    !mine && `<button class="btn btn-primary" id="mine">${mode === 'friend' ? '나도 하고 친구와 케미 확인하기' : '나도 테스트하기'}</button>`,
+    CONFIG.CTA_PRIMARY.url && `<a class="btn ${mine ? 'btn-primary' : 'btn-ghost'}" target="_blank" rel="noopener" href="${esc(withUtm(CONFIG.CTA_PRIMARY.url))}">${esc(CONFIG.CTA_PRIMARY.label)}</a>`,
     CONFIG.CTA_KAKAO.url && `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(CONFIG.CTA_KAKAO.url)}">${esc(CONFIG.CTA_KAKAO.label)}</a>`,
     CONFIG.CTA_APP.url && `<a class="btn btn-ghost" target="_blank" rel="noopener" href="${esc(CONFIG.CTA_APP.url)}">${esc(CONFIG.CTA_APP.label)}</a>`
   ].filter(Boolean).join('');
-  if (shared) $('mine').onclick = () => { history.replaceState(null, '', location.pathname); $('start').onclick(); };
+  if (!mine) $('mine').onclick = () => {
+    friend = mode === 'friend' ? code : null;
+    history.replaceState(null, '', location.pathname);
+    startQuiz();
+  };
+
+  $('gallery').innerHTML = CODES.map(c => `<a href="?t=${c}&v=1"${c === code ? ' class="me"' : ''}><span>${BTI.TYPES[c][0]}</span>${c}</a>`).join('');
   show('result');
 }
 
+/* ---------- 공유 ---------- */
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
-$('share').onclick = async () => {
-  const code = new URLSearchParams(location.search).get('t');
-  const url = location.origin + location.pathname + '?t=' + code + '&s=1';
-  const [, name] = MBTI.TYPES[code];
-  const text = `나의 투자 MBTI는 ${name}(${code})! 너는 어떤 유형이야?`;
-  if (navigator.share) { try { await navigator.share({title: '나의 투자 MBTI', text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(text + ' ' + url); toast('링크를 복사했어요'); }
-  catch { prompt('이 링크를 복사해 보내 주세요', url); }
+async function share(){
+  const q = new URLSearchParams(location.search), code = q.get('t'), p = q.get('p');
+  const url = location.origin + location.pathname + '?t=' + code + (validP(code, p) ? '&p=' + p : '') + '&s=1';
+  const text = `나는 코인 BTI ${BTI.TYPES[code][0]} ${BTI.TYPES[code][1]}! 너랑 나 케미 몇 점일까?`;
+  if (navigator.share) { try { await navigator.share({title: '코인 BTI', text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('링크를 복사했어요. 친구에게 보내 보세요'); }
+  catch { prompt('이 링크를 복사해 친구에게 보내 주세요', url); }
+}
+$('share').onclick = share;
+$('share2').onclick = share;
+
+/* ---------- 결과 이미지 (인스타 스토리 9:16) ---------- */
+function wrap(ctx, text, maxW){
+  const lines = []; let cur = '';
+  for (const word of text.split(' ')) {
+    const t = cur ? cur + ' ' + word : word;
+    if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = word; }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+async function drawCard(code, p){
+  const [emoji, name, one, relate] = BTI.TYPES[code];
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  try { await Promise.all(['800 90px Pretendard', '600 40px Pretendard', '400 36px Pretendard'].map(f => document.fonts.load(f))); } catch {}
+  const F = (w, s) => `${w} ${s}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2a2112'); g.addColorStop(.45, '#0e0d0b'); g.addColorStop(1, '#0e0d0b');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(242,181,68,.55)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(50, 50, W - 100, H - 100, 48); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#f2b544'; ctx.font = F(800, 44); ctx.fillText('나의 코인 BTI', W / 2, 190);
+  ctx.font = `260px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.fillText(emoji, W / 2, 520);
+  ctx.fillStyle = '#f3efe6'; ctx.font = F(800, 88);
+  let y = 680; for (const l of wrap(ctx, name, W - 200)) { ctx.fillText(l, W / 2, y); y += 104; }
+  ctx.fillStyle = '#a8a091'; ctx.font = F(800, 48); ctx.fillText(code.split('').join(' '), W / 2, y + 4); y += 90;
+  ctx.fillStyle = '#f3efe6'; ctx.font = F(600, 42);
+  for (const l of wrap(ctx, one, W - 220)) { ctx.fillText(l, W / 2, y); y += 58; }
+  y += 30;
+  if (validP(code, p)) {
+    [...p].forEach((v, x) => {
+      const pa = Math.round(+v / 3 * 100), ax = BTI.AX[x], L = 160, R = W - 160, bw = R - L;
+      ctx.font = F(600, 32); ctx.textAlign = 'left'; ctx.fillStyle = pa >= 50 ? '#f3efe6' : '#a8a091'; ctx.fillText(`${ax[2]} ${pa}%`, L, y);
+      ctx.textAlign = 'right'; ctx.fillStyle = pa < 50 ? '#f3efe6' : '#a8a091'; ctx.fillText(`${ax[3]} ${100 - pa}%`, R, y);
+      y += 18; ctx.fillStyle = '#24211b'; ctx.beginPath(); ctx.roundRect(L, y, bw, 22, 11); ctx.fill();
+      const fw = bw * Math.max(pa, 100 - pa) / 100; ctx.fillStyle = '#f2b544'; ctx.beginPath();
+      ctx.roundRect(pa >= 50 ? L : R - fw, y, fw, 22, 11); ctx.fill();
+      y += 70;
+    });
+  }
+  ctx.textAlign = 'left'; ctx.fillStyle = '#f2b544'; ctx.font = F(800, 36); ctx.fillText('이런 적 있죠? 😏', 160, y + 10); y += 70;
+  ctx.font = F(400, 34); ctx.fillStyle = '#f3efe6';
+  for (const r of relate) { for (const [i, l] of wrap(ctx, r, W - 360).entries()) { ctx.fillText((i ? '   ' : '· ') + l, 160, y); y += 48; } y += 8; }
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f2b544'; ctx.font = F(600, 34);
+  ctx.fillText(`#코인BTI ${tagOf(code)}`, W / 2, H - 200);
+  ctx.fillStyle = '#a8a091'; ctx.font = F(400, 30); ctx.fillText('너는 어떤 유형? 유스메타 차트 · 코인 BTI', W / 2, H - 140);
+  return cv;
+}
+$('save').onclick = async () => {
+  const q = new URLSearchParams(location.search), code = q.get('t');
+  const cv = await drawCard(code, q.get('p'));
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  const file = new File([blob], `coinbti_${code}.png`, {type: 'image/png'});
+  const url = URL.createObjectURL(blob);
+  const m = $('modal');
+  m.innerHTML = `<img src="${url}" alt="코인 BTI 결과 이미지"><p>이미지를 길게 눌러 저장할 수도 있어요</p>
+    <button class="btn btn-primary" id="mSave">저장 · 인스타 스토리 공유</button><button class="btn btn-ghost" id="mClose">닫기</button>`;
+  m.classList.remove('hidden');
+  $('mClose').onclick = () => { m.classList.add('hidden'); URL.revokeObjectURL(url); };
+  $('mSave').onclick = async () => {
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], title: '코인 BTI'}); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    toast('이미지를 저장했어요');
+  };
 };
 
-// ?t=SCAR 로 들어오면 결과 바로 보여 주기 (&s=1 이면 공유받은 결과)
-const p = new URLSearchParams(location.search), t = (p.get('t') || '').toUpperCase();
-if (MBTI.TYPES[t]) renderResult(t, p.get('s') === '1');
+/* ---------- 링크로 들어온 경우 ---------- */
+// ?t=CODE&p=ratio : 내 결과 / &s=1 : 친구가 공유한 결과 / &v=1 : 유형 구경 / &vs=CODE : 친구와 케미
+const q = new URLSearchParams(location.search), t = (q.get('t') || '').toUpperCase(), vs = (q.get('vs') || '').toUpperCase();
+if (BTI.TYPES[t]) {
+  const mode = q.get('s') === '1' ? 'friend' : q.get('v') === '1' ? 'view' : 'mine';
+  renderResult(t, {mode, p: q.get('p'), vs: BTI.TYPES[vs] ? vs : null});
+  if (mode === 'friend') {
+    $('friendBox').innerHTML = `친구는 <b>${BTI.TYPES[t][0]} ${esc(BTI.TYPES[t][1])}</b>! 테스트를 마치면 둘의 케미 점수가 나와요.`;
+    $('friendBox').classList.remove('hidden');
+  }
+}
 })();
 </script>
 </body>
