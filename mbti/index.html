@@ -87,6 +87,8 @@
   /* 4컷 웹툰 */
   .toon h3{margin-bottom:12px}
   .toon .strip{display:grid;gap:10px}
+  .toon .tip{margin-top:12px;border:1px solid rgba(242,181,68,.45);border-radius:12px;padding:10px 14px;background:rgba(242,181,68,.07);font-size:14px;line-height:1.5}
+  .toon .tip b{color:var(--up)}
   .panel{position:relative;height:230px;border-radius:6px;border:3px solid #0a0907;overflow:hidden;box-shadow:0 0 0 1px var(--line);opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s}
   .panel.in{opacity:1;transform:none}
   .panel.night{background:radial-gradient(circle at 80% 20%,#2c3f7a,#0b1430 70%)}
@@ -168,7 +170,8 @@ const CONFIG = {
   CTA_PRIMARY: {label: "유스메타 차트 무료로 시작하기", url: "https://youthmeta.co.kr/account/register.php"},
   CTA_KAKAO:   {label: "💬 오픈채팅방에서 시황 받기",   url: "https://open.kakao.com/o/gpAmpOZi"},
   CTA_APP:     {label: "📲 홈 화면에 차트 바로가기",     url: "../app/"},
-  UTM: "utm_source=coinbti&utm_medium=quiz"   // 가입 링크에 붙일 추적 값
+  UTM: "utm_source=coinbti&utm_medium=quiz",  // 가입 링크에 붙일 추적 값
+  CHART_NAME: "EX차트"   // 웹툰 아래 한 줄과 결과 이미지에 쓰는 차트 이름
 };
 /* ========================================================================== */
 const BTI = {
@@ -249,6 +252,25 @@ const BTI = {
     LNDI: [['room','📈','','처음엔 단타였다','이번만 짧게 먹고 나온다'],['red','📉','','-60%','……'],['room','🧘','','마음을 다스린다','나는 원래 장투였어'],['chat','💬','','하락장 단톡방','존버는 승리한다. 다들 차트 끄고 자']]
   },
   // 글자별 강점 / 조심할 점
+  // 웹툰 아래 "그때 차트가 있었다면" 한 줄 (차트 기능을 살짝 연결)
+  TIP: {
+    SCAR: '타점 알람을 걸어 두면 차트가 대신 불러 줘요. 다른 코인 차트 볼 일 없음',
+    SCAI: '1분봉 감 대신, 상승·하락 시그널 알람으로 파도를 확인하고 타기',
+    SCDR: '손절 뒤 다시 오를 때, 실시간 시그널 알람이 재진입 타이밍을 알려 줘요',
+    SCDI: '너무 일찍 튀었다면? 전략 차트로 추세가 살아 있는지 먼저 확인',
+    SNAR: '속보가 진짜인지 헷갈릴 땐 AI 뉴스 브리핑으로 5분 확인',
+    SNAI: '"이거 간다" 보내기 전에 AI 뉴스 브리핑으로 근거 한 줄 챙기기',
+    SNDR: '확인하다 놓쳤다면? AI 뉴스 브리핑으로 확인 시간을 확 줄이기',
+    SNDI: '코인 23종을 다 볼 필요 없이, 알람으로 움직이는 것만 챙기기',
+    LCAR: '횡보장에 잠수 중이어도, 추세가 다시 출발하면 시그널 알람이 깨워 줘요',
+    LCAI: '고래가 내리는 것도 블록체인 내비게이션으로 미리 확인',
+    LCDR: '분할매수 구간, 청산 구간 데이터로 더 똑똑하게 나누기',
+    LCDI: '앱은 지워도, 큰 흐름은 블록체인 내비게이션으로 가끔만 확인',
+    LNAR: '30분 설명 대신 전략 차트 한 장 보여 주기',
+    LNAI: '진짜 우주로 가는 중인지, 고래 자금 흐름을 내비게이션으로 확인',
+    LNDR: '3달 공부에 AI 뉴스 브리핑 5분을 더하면 놓치는 시간이 줄어요',
+    LNDI: '존버도 근거 있게. 고래 자금 흐름을 내비게이션으로 확인'
+  },
   TRAIT: {
     S: ['손가락이 빠름. 타이밍 승부에 강해요', '수수료가 수익을 몰래 먹고 있을 수 있어요'],
     L: ['멘탈이 단단함. 흔들려도 안 내려요', '내려야 할 때도 안 내릴 수 있어요'],
@@ -375,6 +397,7 @@ function renderResult(code, {mode, p, vs}){
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .35});
     panels.forEach(p => io.observe(p));
   } else panels.forEach(p => p.classList.add('in'));
+  $('toon').insertAdjacentHTML('beforeend', `<div class="tip"><b>💡 그때 ${esc(CONFIG.CHART_NAME)}가 있었다면?</b><br>${esc(BTI.TIP[code])}</div>`);
   $('relate').innerHTML =`<h3>이런 적 있죠? 😏</h3><ul>${relate.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`;
   $('good').innerHTML = `<h3>강점</h3><ul>${[...code].map(c => `<li>${esc(BTI.TRAIT[c][0])}</li>`).join('')}</ul>
     <h3 style="margin-top:14px">조심할 점</h3><ul>${[code[2], code[3]].map(c => `<li>${esc(BTI.TRAIT[c][1])}</li>`).join('')}</ul>`;
@@ -471,7 +494,7 @@ async function drawCard(code, p){
   y += 22;
   ctx.textAlign = 'left'; ctx.fillStyle = '#f2b544'; ctx.font = F(800, 34); ctx.fillText(`🎬 ${name}의 하루`, 90, y);
   y += 26;
-  const gap = 20, PW = (W - 180 - gap) / 2, PH = Math.min(460, (H - 190 - y - gap) / 2);
+  const gap = 20, PW = (W - 180 - gap) / 2, PH = Math.min(440, (H - 330 - y - gap) / 2);
   const BG = {night: ['#2c3f7a', '#0b1430'], room: ['#4a3a29', '#21190f'], green: ['#22b36b', '#0d3b28'], red: ['#d43344', '#3d0a10'], chat: ['#b5c9d9', '#9db4c6'], white: ['#f1ece0', '#cfc7b5']};
   BTI.TOON[code].forEach(([bg, props, sfx, cap, bub], i) => {
     const px = 90 + (i % 2) * (PW + gap), py = y + Math.floor(i / 2) * (PH + gap);
@@ -508,9 +531,17 @@ async function drawCard(code, p){
     ctx.strokeStyle = '#0a0907'; ctx.lineWidth = 5; rr(px, py, PW, PH, 10); ctx.stroke();
   });
 
+  // 그때 차트가 있었다면
+  let ty = y + PH * 2 + gap + 26;
+  ctx.font = F(600, 28); const tl = wrap(ctx, BTI.TIP[code], W - 260);
+  const th = 62 + tl.length * 38;
+  ctx.fillStyle = 'rgba(242,181,68,.10)'; ctx.strokeStyle = 'rgba(242,181,68,.6)'; ctx.lineWidth = 2; rr(90, ty, W - 180, th, 18); ctx.fill(); ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#f2b544'; ctx.font = F(800, 30); ctx.fillText(`💡 그때 ${CONFIG.CHART_NAME}가 있었다면?`, 120, ty + 44);
+  ctx.fillStyle = '#f3efe6'; ctx.font = F(600, 28); tl.forEach((l, k) => ctx.fillText(l, 120, ty + 86 + k * 38));
+
   ctx.textAlign = 'center'; ctx.fillStyle = '#f2b544'; ctx.font = F(600, 32);
   ctx.fillText(`#코인BTI ${tagOf(code)}`, W / 2, H - 120);
-  ctx.fillStyle = '#a8a091'; ctx.font = F(400, 28); ctx.fillText('너는 어떤 유형? 유스메타 차트 · 코인 BTI', W / 2, H - 76);
+  ctx.fillStyle = '#a8a091'; ctx.font = F(400, 28); ctx.fillText(`너는 어떤 유형? ${CONFIG.CHART_NAME} · 코인 BTI`, W / 2, H - 76);
   return cv;
 }
 $('save').onclick = async () => {
