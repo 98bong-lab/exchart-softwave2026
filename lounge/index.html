@@ -118,8 +118,8 @@
 /* ================= 설정 ================= */
 const CONFIG = {
   // Supabase 프로젝트 값 (설정 → API). 비워 두면 '혼자 테스트 모드'(같은 브라우저의 탭끼리만 연결)
-  SUPABASE_URL: "",
-  SUPABASE_KEY: "",          // anon 또는 publishable 키 (공개용 키)
+  SUPABASE_URL: "https://eezrvioyvgbntqtsuzik.supabase.co",
+  SUPABASE_KEY: "sb_publishable_EsMG3G0p1yGHT7ETNlgfyA_opZrKrIT",          // anon 또는 publishable 키 (공개용 키)
   ROOM: "main",              // 방 이름. 행사별로 바꾸면 방이 나뉨
   CHART_NAME: "EX차트",
   SIGNUP_URL: "https://youthmeta.co.kr/account/register.php?utm_source=lounge&utm_medium=booth",
@@ -231,7 +231,7 @@ function setAvatar(a){ me.av = a; net && net.state(); toast(`${avName(a)} 아바
 /* ---------- 네트워크: 혼자 테스트 모드 (BroadcastChannel) ---------- */
 function localNet(){
   const bc = new BroadcastChannel('ex-lounge-' + CONFIG.ROOM);
-  const send = m => bc.postMessage({...m, id: me.id});
+  const send = m => bc.postMessage({...m, id: me.id, name: me.name, av: me.av});
   bc.onmessage = ({data: m}) => onMsg(m);
   const hello = () => send({t: 'state', name: me.name, av: me.av, x: me.x, y: me.y});
   hello(); setInterval(hello, 2000);
@@ -250,7 +250,7 @@ async function supaNet(){
   const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
   const ch = sb.channel('lounge-' + CONFIG.ROOM, {config: {presence: {key: me.id}, broadcast: {self: false}}});
-  const send = (event, payload) => ch.send({type: 'broadcast', event, payload: {...payload, id: me.id}});
+  const send = (event, payload) => ch.send({type: 'broadcast', event, payload: {...payload, id: me.id, name: me.name, av: me.av}});
   ch.on('broadcast', {event: 'm'}, ({payload}) => onMsg(payload));
   ch.on('presence', {event: 'sync'}, () => {
     const st = ch.presenceState(), alive = new Set();
@@ -278,12 +278,13 @@ function onMsg(m){
   let p = peers.get(m.id);
   if (m.t === 'bye') { peers.delete(m.id); updateCount(); return; }
   if (!p) {
-    if (m.t !== 'state') return;   // 처음 보는 사람은 state로만 등록
+    if (!m.name) return;   // 이름 없는 메시지는 무시
     p = {x: +m.x || SPAWN.x, y: +m.y || SPAWN.y, tx: +m.x || SPAWN.x, ty: +m.y || SPAWN.y, bubble: '', bubbleUntil: 0, emote: '', emoteUntil: 0};
-    peers.set(m.id, p);
+    peers.set(m.id, p); updateCount();
   }
   p.seen = Date.now();
-  if (m.t === 'state') { p.name = clean(m.name, 12) || '손님'; p.av = TYPES[m.av] ? m.av : 'BASIC'; p.tx = +m.x || p.tx; p.ty = +m.y || p.ty; updateCount(); }
+  p.name = clean(m.name, 12) || p.name || '손님'; p.av = TYPES[m.av] ? m.av : 'BASIC';
+  if (m.t === 'state') { p.tx = +m.x || p.tx; p.ty = +m.y || p.ty; updateCount(); }
   else if (m.t === 'move') { p.tx = +m.x; p.ty = +m.y; }
   else if (m.t === 'chat') {
     const text = clean(m.text, 80); if (!text) return;
