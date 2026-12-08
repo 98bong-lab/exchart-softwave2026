@@ -379,7 +379,7 @@ function attendHTML(){
       <b style="font-size:14px">출석 체크</b>
       <small style="color:var(--muted);font-size:12px;line-height:1.5">교육 신청 때 쓴 이름과 휴대폰 뒤 4자리를 넣어 주세요. 출석 확인에만 써요.</small>
       <input class="t" name="name" maxlength="20" placeholder="이름 (예: 홍길동)" autocomplete="name" required>
-      <input class="t" name="p4" maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="휴대폰 뒤 4자리" required>
+      <input class="t" name="p4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="휴대폰 뒤 4자리" required>
       <button class="btn btn-primary" type="submit">출석하기</button>
       <small id="attendMsg" style="font-size:13px;line-height:1.5"></small>
     </form>`;
