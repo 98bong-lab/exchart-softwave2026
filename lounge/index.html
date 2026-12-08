@@ -64,6 +64,33 @@
   .scope b{color:#7fd0ff}
   .toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:#24211b;border:1px solid var(--up);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
   .toast.show{opacity:1}
+  #log .staff b{color:#7fd0ff}
+  /* 공지 */
+  #notice{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:calc(52px + env(safe-area-inset-top));z-index:7;max-width:min(620px,calc(100% - 24px));display:flex;gap:10px;align-items:flex-start;background:var(--up);color:#1a1306;border-radius:14px;padding:10px 12px 10px 14px;font-size:15px;font-weight:700;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+  #notice button{flex:none;border:0;background:rgba(0,0,0,.12);color:#1a1306;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:13px}
+  /* 운영자 */
+  #admBtn{background:rgba(14,13,11,.82);border:1px solid #7fd0ff;border-radius:999px;color:#7fd0ff;font:inherit;font-size:13px;padding:6px 10px;cursor:pointer}
+  #admin{position:fixed;z-index:8;left:12px;top:calc(56px + env(safe-area-inset-top));width:360px;max-height:calc(100% - 80px);overflow:auto;background:rgba(18,22,28,.97);border:1px solid #7fd0ff;border-radius:16px;padding:16px}
+  #admin h2{font-size:18px;margin-bottom:8px;padding-right:28px;color:#7fd0ff}
+  #admin h3{font-size:14px;margin:16px 0 8px}
+  #admin p,#admin small{font-size:13px;color:var(--muted);line-height:1.5}
+  #admin .now{background:var(--bg);border-radius:8px;padding:6px 10px;margin-bottom:8px;color:var(--text)}
+  #admin .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);font-size:16px;cursor:pointer}
+  #admin .stack{display:grid;gap:8px}
+  #admin .row{display:flex;gap:8px}
+  #admin .btn{min-height:42px;font-size:14px}
+  #admin input.t,#admin select.t,#admin textarea.t{height:42px;font-size:14px}
+  #admin textarea.t{height:auto;padding:10px 14px;resize:vertical}
+  #admin select.t{appearance:auto;width:100%;min-width:0;text-overflow:ellipsis}
+  #admin .t{min-width:0;max-width:100%}
+  #admin form,#admin .row > *{min-width:0}
+  #admin{overflow-x:hidden}
+  .people{list-style:none;display:grid;gap:6px}
+  .people li{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px}
+  .people li.off{opacity:.6}
+  .people button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;font:inherit;font-size:12px;padding:5px 7px;cursor:pointer;margin-left:4px;white-space:nowrap}
+  #kicked{position:fixed;inset:0;z-index:40;background:rgba(14,13,11,.96);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+  #kicked p{color:var(--muted);margin:8px 0 18px;line-height:1.6}
   @media (max-width:700px){
     #sheet{left:8px;right:8px;width:auto;top:auto;bottom:calc(118px + env(safe-area-inset-bottom));max-height:46%}
     #zones button span{display:none}
@@ -71,6 +98,9 @@
     #log{max-height:110px}
     #sheet{max-height:40%}
     body.sheet-open #log{max-height:42px}
+    #admin{left:8px;right:8px;width:auto;max-height:calc(100% - 140px)}
+    #admBtn span{display:none}
+    #notice{font-size:14px}
   }
 </style>
 </head>
@@ -97,8 +127,13 @@
 <!-- 상단 -->
 <div id="top" class="hidden">
   <div class="chip">EX차트 <b>라운지</b> · <span id="count">1</span>명</div>
-  <div id="zones"></div>
+  <div style="display:flex;gap:6px"><button id="admBtn" class="hidden">🛠<span> 운영</span></button><div id="zones"></div></div>
 </div>
+<!-- 공지 -->
+<div id="notice" class="hidden" role="status"><span>📢 <span id="noticeText"></span></span><button id="noticeX" aria-label="공지 닫기">✕</button></div>
+<!-- 운영자 패널 (주소 끝에 ?admin 을 붙여 들어오면 버튼이 보임) -->
+<div id="admin" class="hidden"><button class="x" id="admX" aria-label="닫기">✕</button><div id="admBody"></div></div>
+<div id="kicked" class="hidden"><div><h2>라운지에서 나가게 되었어요</h2><p>운영 정책에 따라 입장이 제한되었어요.<br>문의는 오픈채팅방으로 남겨 주세요.</p><a class="btn btn-ghost" id="kickedKakao" target="_blank" rel="noopener">💬 오픈채팅방</a></div></div>
 
 <!-- 구역 패널 -->
 <div id="sheet" class="hidden"><button class="x" id="sheetX" aria-label="닫기">✕</button><div id="sheetBody"></div></div>
@@ -132,12 +167,13 @@ const CONFIG = {
     title: "EX차트 아카데미 라이브",
     youtubeId: "",           // 유튜브 라이브 영상 ID (예: dQw4w9WgXcQ). 비우면 '방송 준비 중'
     zoomUrl: "",             // ZOOM 링크. 비우면 '오픈채팅방에서 공지'
-  },
+  },                         // ↑ 기본값. 강의 당일에는 운영자 모드(?admin)에서 바꾸면 코드 수정 없이 모두에게 반영
+  // SESSIONS의 id는 부스 페이지·출석 시트의 강의ID와 같게
   SESSIONS: [
-    {title: "블록체인 비전 (ZOOM)", start: "2026-12-05T16:00:00+09:00", place: "온라인"},
-    {title: "차트 사용법", start: "2026-12-06T14:00:00+09:00", place: "송파 · 경찰병원역 4번 출구 미래빌딩"},
-    {title: "차트 사용법", start: "2026-12-07T19:00:00+09:00", place: "강남 · 강남역 11번 출구 YBM빌딩 4층"},
-    {title: "차트 사용법", start: "2026-12-09T19:00:00+09:00", place: "강남 · 강남역 11번 출구 YBM빌딩 4층"}
+    {id: "Z1", title: "블록체인 비전 (ZOOM)", start: "2026-12-05T16:00:00+09:00", place: "온라인"},
+    {id: "P1", title: "차트 사용법", start: "2026-12-06T14:00:00+09:00", place: "송파 · 경찰병원역 4번 출구 미래빌딩"},
+    {id: "G1", title: "차트 사용법", start: "2026-12-07T19:00:00+09:00", place: "강남 · 강남역 11번 출구 YBM빌딩 4층"},
+    {id: "G2", title: "차트 사용법", start: "2026-12-09T19:00:00+09:00", place: "강남 · 강남역 11번 출구 YBM빌딩 4층"}
   ]
 };
 /* ======================================= */
@@ -200,6 +236,8 @@ const tableAt = (x, y) => TABLES.find(t => Math.hypot(t.x - x, t.y - y) < TABLE_
 
 /* ---------- 상태 ---------- */
 const me = {id: (crypto.randomUUID ? crypto.randomUUID() : String(Math.random())).slice(0, 12), name: '', av: 'BASIC', x: SPAWN.x + (Math.random() * 120 - 60), y: SPAWN.y, bubble: '', bubbleUntil: 0, emote: '', emoteUntil: 0};
+const kickedId = localStorage.getItem('lounge_kicked_' + CONFIG.ROOM);
+if (kickedId) me.id = kickedId;   // 내보내진 브라우저는 같은 id로 다시 확인
 const peers = new Map();   // id → {name, av, x, y, tx, ty, seen, bubble...}
 const keys = new Set();
 let target = null, zone = null, table = null, sheetZone = null, net = null;
@@ -219,13 +257,17 @@ window.addEventListener('storage', e => { if (e.key === 'coinbti' && TYPES[e.new
 $('enter').onclick = async () => {
   const n = clean($('nick').value, 12);
   if (!n) { $('nick').focus(); toast('닉네임을 입력해 주세요'); return; }
+  if (/운영|관리자|스태프|admin|staff/i.test(n)) { $('nick').focus(); toast('운영자로 보이는 닉네임은 쓸 수 없어요'); return; }
   localStorage.setItem('lounge_nick', n);
   me.name = n; me.av = pick;
   $('join').classList.add('hidden'); ['top', 'chat'].forEach(id => $(id).classList.remove('hidden'));
   net = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY ? await supaNet() : localNet();
   sys(`${n}님, 환영해요! ${'ontouchstart' in window ? '가고 싶은 곳을 누르면' : '방향키(WASD)나 클릭으로'} 이동해요.`);
   me.bubble = '안녕하세요! 👋'; me.bubbleUntil = Date.now() + 3000;
-  net.chat('안녕하세요! 👋', 'all');
+  if (!LS.chatOff && !LS.muted[me.id]) net.chat('안녕하세요! 👋', 'all');
+  chatGate(); setInterval(fetchState, 90000);
+  if (admin.want) $('admBtn').classList.remove('hidden');
+  if (LS.notice) { sys('📢 공지: ' + LS.notice.text); $('notice').classList.toggle('hidden', sessionStorage.getItem('lounge_notice_x') === String(LS.notice.at)); }
 };
 $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') $('enter').click(); });
 
@@ -234,7 +276,8 @@ function setAvatar(a){ me.av = a; net && net.state(); toast(`${avName(a)} 아바
 /* ---------- 네트워크: 혼자 테스트 모드 (BroadcastChannel) ---------- */
 function localNet(){
   const bc = new BroadcastChannel('ex-lounge-' + CONFIG.ROOM);
-  const send = m => bc.postMessage({...m, id: me.id, name: me.name, av: me.av});
+  let closed = false;
+  const send = m => { if (!closed) bc.postMessage({...m, id: me.id, name: me.name, av: me.av}); };
   bc.onmessage = ({data: m}) => onMsg(m);
   const hello = () => send({t: 'state', name: me.name, av: me.av, x: me.x, y: me.y});
   hello(); setInterval(hello, 2000);
@@ -244,6 +287,8 @@ function localNet(){
     move: () => send({t: 'move', x: me.x, y: me.y}),
     chat: (text, scope) => send({t: 'chat', text, scope}),
     emote: e => send({t: 'emote', e}),
+    admin: v => send({t: 'admin', v}),
+    leave: () => { send({t: 'bye'}); closed = true; bc.close(); },
     state: hello
   };
 }
@@ -271,6 +316,8 @@ async function supaNet(){
     move: () => send('m', {t: 'move', x: Math.round(me.x), y: Math.round(me.y)}),
     chat: (text, scope) => send('m', {t: 'chat', text, scope}),
     emote: e => send('m', {t: 'emote', e}),
+    admin: v => send('m', {t: 'admin', v}),
+    leave: () => { ch.untrack(); sb.removeChannel(ch); },
     state: track
   };
 }
@@ -278,11 +325,13 @@ async function supaNet(){
 /* ---------- 받은 메시지 처리 ---------- */
 function onMsg(m){
   if (!m || !m.id || m.id === me.id) return;
+  if (m.t === 'admin') { queueFetch(+m.v); return; }   // 운영 상태가 바뀜 → 서버에서 다시 받기 (내용은 서버 것만 믿음)
+  if (LS.kicked[m.id]) { if (peers.delete(m.id)) updateCount(); return; }
   let p = peers.get(m.id);
   if (m.t === 'bye') { peers.delete(m.id); updateCount(); return; }
   if (!p) {
     if (!m.name) return;   // 이름 없는 메시지는 무시
-    p = {x: +m.x || SPAWN.x, y: +m.y || SPAWN.y, tx: +m.x || SPAWN.x, ty: +m.y || SPAWN.y, bubble: '', bubbleUntil: 0, emote: '', emoteUntil: 0};
+    p = {id: m.id, x: +m.x || SPAWN.x, y: +m.y || SPAWN.y, tx: +m.x || SPAWN.x, ty: +m.y || SPAWN.y, bubble: '', bubbleUntil: 0, emote: '', emoteUntil: 0};
     peers.set(m.id, p); updateCount();
   }
   p.seen = Date.now();
@@ -291,18 +340,19 @@ function onMsg(m){
   else if (m.t === 'move') { p.tx = +m.x; p.ty = +m.y; }
   else if (m.t === 'chat') {
     const text = clean(m.text, 80); if (!text) return;
+    if (LS.muted[m.id] || (LS.chatOff && !isStaff(m.id))) return;   // 채팅 막힘
     const tid = m.scope && m.scope !== 'all' ? m.scope : null;
     if (tid && (!table || table.id !== tid)) return;      // 다른 테이블 대화는 안 보임
     p.bubble = text; p.bubbleUntil = Date.now() + 4500;
-    line(p.name || '손님', text, !!tid);
+    line(p.name || '손님', text, !!tid, isStaff(m.id));
   } else if (m.t === 'emote') { p.emote = clean(m.e, 4); p.emoteUntil = Date.now() + 1600; }
 }
 function updateCount(){ $('count').textContent = peers.size + 1; }
 
 /* ---------- 채팅 ---------- */
-function line(name, text, tbl){
-  const d = document.createElement('div'); if (tbl) d.className = 'tbl';
-  const b = document.createElement('b'); b.textContent = name + ' ';
+function line(name, text, tbl, staff){
+  const d = document.createElement('div'); d.className = staff ? 'staff' : tbl ? 'tbl' : '';
+  const b = document.createElement('b'); b.textContent = (staff ? '🛠 ' : '') + name + ' ';
   d.append(b, document.createTextNode(text));
   $('log').append(d); while ($('log').children.length > 40) $('log').firstChild.remove();
   $('log').scrollTop = 1e6;
@@ -318,7 +368,7 @@ $('msg').addEventListener('keydown', e => {
   const scope = table ? table.id : 'all';
   net.chat(text, scope);
   me.bubble = text; me.bubbleUntil = Date.now() + 4500;
-  line(me.name, text, !!table);
+  line(me.name, text, !!table, isStaff(me.id));
   $('msg').value = '';
 });
 $('msg').addEventListener('keyup', e => e.stopPropagation());
@@ -328,6 +378,171 @@ $('emo').onclick = () => {
   const e = EMOS[emoIdx]; me.emote = e; me.emoteUntil = Date.now() + 1600; net.emote(e);
   emoIdx = (emoIdx + 1) % EMOS.length; $('emo').textContent = EMOS[emoIdx];
 };
+
+/* ---------- 운영 상태: 공지·강의 스크린·채팅 관리 (Apps Script에 저장, 서버 값만 믿음) ---------- */
+let LS = {v: 0, notice: null, lecture: null, chatOff: false, clearAt: 0, muted: {}, kicked: {}, staff: {}}, lsLoaded = false;
+const LECTURE0 = {...CONFIG.LECTURE};
+const isStaff = id => !!(id && LS.staff[id]);
+let lastFetch = 0, fetchTimer = null;
+async function fetchState(){
+  if (!CONFIG.ATTEND_URL) return;
+  lastFetch = Date.now();
+  try {
+    const j = await (await fetch(`${CONFIG.ATTEND_URL}?action=lounge&room=${encodeURIComponent(CONFIG.ROOM)}&_=${Date.now()}`)).json();
+    if (j.ok && j.state) applyState(j.state);
+  } catch {}
+}
+function queueFetch(v){   // 알림이 오면 몇 초 안에 나눠서 받기 (한꺼번에 몰리지 않게)
+  if ((v && v <= LS.v) || fetchTimer) return;
+  const wait = Math.max(0, 8000 - (Date.now() - lastFetch)) + Math.random() * 2500;   // 가짜 알림이 와도 8초에 한 번까지만
+  fetchTimer = setTimeout(() => { fetchTimer = null; fetchState(); }, wait);
+}
+function applyState(s){
+  if (!s || (+s.v || 0) < LS.v) return;
+  const prev = LS, first = !lsLoaded; lsLoaded = true;
+  LS = {v: +s.v || 0, notice: s.notice || null, lecture: s.lecture || null, chatOff: !!s.chatOff, clearAt: +s.clearAt || 0, muted: s.muted || {}, kicked: s.kicked || {}, staff: s.staff || {}};
+  // 내보내기
+  if (LS.kicked[me.id]) return kickOut();
+  if (kickedId && me.id === kickedId) localStorage.removeItem('lounge_kicked_' + CONFIG.ROOM);
+  for (const id of Object.keys(LS.kicked)) peers.delete(id);
+  updateCount();
+  // 강의 스크린 (비어 있는 값은 기본값 유지)
+  const lec = {...LECTURE0}; for (const [k, v] of Object.entries(LS.lecture || {})) if (v || k === 'youtubeId' || k === 'zoomUrl') lec[k] = v;
+  if (!LS.lecture) Object.assign(lec, LECTURE0);
+  if (JSON.stringify(lec) !== JSON.stringify(CONFIG.LECTURE)) {
+    Object.assign(CONFIG.LECTURE, lec);
+    if (sheetZone === 'lecture' && !$('sheet').classList.contains('hidden')) openSheet('lecture');
+    if (!first && me.name) sys(lec.youtubeId ? `📺 강의실 스크린에서 '${lec.title}' 방송이 시작됐어요` : '📺 강의실 스크린이 바뀌었어요');
+  }
+  // 공지
+  const n = LS.notice;
+  $('noticeText').textContent = n ? n.text : '';
+  $('notice').classList.toggle('hidden', !n || !me.name || sessionStorage.getItem('lounge_notice_x') === String(n.at));
+  if (n && !first && me.name && (!prev.notice || prev.notice.at !== n.at)) sys('📢 공지: ' + n.text);
+  // 채팅창 비우기
+  if (!first && LS.clearAt && LS.clearAt !== prev.clearAt) { $('log').innerHTML = ''; sys('운영자가 채팅창을 비웠어요'); }
+  if (!first && me.name) {
+    if (LS.chatOff !== prev.chatOff) sys(LS.chatOff ? '⏸ 운영자가 채팅을 잠시 멈췄어요' : '▶ 채팅이 다시 열렸어요');
+    if (!!LS.muted[me.id] !== !!prev.muted[me.id]) sys(LS.muted[me.id] ? '운영자가 내 채팅을 막았어요' : '채팅을 다시 쓸 수 있어요');
+  }
+  chatGate();
+  if (admin.on && !$('admin').classList.contains('hidden')) renderAdmin(true);
+}
+function chatGate(){
+  const muted = !!LS.muted[me.id] && !isStaff(me.id), off = LS.chatOff && !isStaff(me.id);
+  $('msg').disabled = muted || off;
+  $('msg').placeholder = muted ? '운영자가 채팅을 막았어요' : off ? '지금은 채팅이 잠시 멈췄어요' : '메시지 입력 후 Enter';
+}
+function kickOut(){
+  try { localStorage.setItem('lounge_kicked_' + CONFIG.ROOM, me.id); } catch {}
+  if (net && net.leave) try { net.leave(); } catch {}
+  net = null; me.name = ''; peers.clear();
+  ['join', 'top', 'chat', 'sheet', 'admin', 'notice'].forEach(id => $(id).classList.add('hidden'));
+  $('kickedKakao').href = CONFIG.KAKAO_URL;
+  $('kicked').classList.remove('hidden');
+}
+$('noticeX').onclick = () => { if (LS.notice) sessionStorage.setItem('lounge_notice_x', String(LS.notice.at)); $('notice').classList.add('hidden'); };
+fetchState();
+
+/* ---------- 운영자 모드 (주소에 ?admin) ---------- */
+const admin = {on: false, pin: '', want: /[?&]admin\b/.test(location.search), busy: false, peopleSig: ''};
+$('admBtn').onclick = () => { const el = $('admin'); el.classList.toggle('hidden'); if (!el.classList.contains('hidden')) renderAdmin(); };
+$('admX').onclick = () => $('admin').classList.add('hidden');
+async function adminCall(op, data){
+  const res = await fetch(CONFIG.ATTEND_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify({action: 'lounge_admin', room: CONFIG.ROOM, pin: admin.pin, op, data, id: me.id, name: me.name})});
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'fail');
+  applyState(j.state);
+  net && net.admin && net.admin(j.state.v);   // 다른 사람들에게 "새로 받아 가세요" 알림
+  return j;
+}
+const ERR = {pin: '비밀번호가 맞지 않아요', locked: '여러 번 틀려서 10분 동안 잠겼어요', no_pin: '운영자 비밀번호가 아직 설정되지 않았어요 (Apps Script 스크립트 속성 LOUNGE_ADMIN_PIN)'};
+const ytId = v => { v = String(v || '').trim(); if (!v) return ''; const m = v.match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/); return m ? m[1] : /^[\w-]{11}$/.test(v) ? v : null; };
+function renderAdmin(soft){
+  const b = $('admBody');
+  if (!admin.on) {
+    if (soft) return;
+    b.innerHTML = `<h2>🛠 운영자 모드</h2><p>운영자 비밀번호를 넣어 주세요.</p>
+      <form id="admLogin" class="stack"><input class="t" name="pin" type="password" autocomplete="current-password" placeholder="운영자 비밀번호" required>
+      <button class="btn btn-primary">들어가기</button><small id="admMsg"></small></form>`;
+    return;
+  }
+  const ae = document.activeElement;
+  if (soft && b.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) { renderPeople(); return; }   // 입력 중이면 목록만 새로
+  const L = CONFIG.LECTURE, n = LS.notice;
+  b.innerHTML = `<h2>🛠 운영자 모드</h2><p>여기서 바꾸면 라운지에 있는 모두에게 몇 초 안에 반영돼요.</p>
+  <h3>📢 공지</h3>${n ? `<div class="now">지금: ${esc(n.text)}</div>` : ''}
+  <form data-op="notice" class="stack"><textarea class="t" name="text" maxlength="120" rows="2" placeholder="모두에게 띄울 공지 (예: 10분 뒤 강의 시작!)" required></textarea>
+    <div class="row"><button class="btn btn-primary">공지 띄우기</button>${n ? '<button type="button" class="btn btn-ghost" data-act="noticeOff">공지 내리기</button>' : ''}</div></form>
+  <h3>📺 강의 스크린</h3>
+  <form data-op="lecture" class="stack">
+    <select class="t" name="id" aria-label="강의">${CONFIG.SESSIONS.map(s => `<option value="${esc(s.id)}" ${s.id === L.id ? 'selected' : ''}>${esc(s.id)} · ${fmt(s.start)} ${esc(s.title)}</option>`).join('')}</select>
+    <input class="t" name="title" maxlength="40" value="${esc(L.title)}" placeholder="스크린 제목" aria-label="스크린 제목">
+    <input class="t" name="yt" value="${esc(L.youtubeId ? 'https://youtu.be/' + L.youtubeId : '')}" placeholder="유튜브 주소 (비우면 '방송 준비 중')" aria-label="유튜브 주소">
+    <input class="t" name="zoom" value="${esc(L.zoomUrl)}" placeholder="ZOOM 링크 (https://…)" aria-label="ZOOM 링크">
+    <button class="btn btn-primary">스크린 바꾸기</button><small>고른 강의로 출석이 기록돼요.</small></form>
+  <h3>💬 채팅</h3>
+  <div class="row"><button class="btn ${LS.chatOff ? 'btn-primary' : 'btn-ghost'}" data-act="chat">${LS.chatOff ? '▶ 채팅 다시 열기' : '⏸ 채팅 멈추기'}</button>
+    <button class="btn btn-ghost" data-act="clear">🧹 채팅창 비우기</button></div>
+  <h3>👥 참가자 <span id="admCount"></span></h3><div id="admPeople"></div>`;
+  admin.peopleSig = ''; renderPeople();
+}
+function renderPeople(){
+  const el = $('admPeople'); if (!el) return;
+  const live = [...peers.entries()].filter(([id]) => !isStaff(id));
+  const sig = JSON.stringify([live.map(([id, p]) => [id, p.name, p.av]), LS.muted, LS.kicked]);
+  $('admCount').textContent = `(${live.length}명)`;
+  if (sig === admin.peopleSig) return; admin.peopleSig = sig;
+  const rows = live.map(([id, p]) => `<li><span>${avEmoji(p.av)} ${esc(p.name)}</span><span>${LS.muted[id]
+      ? `<button data-act="unmute" data-id="${esc(id)}">🔈 채팅 풀기</button>` : `<button data-act="mute" data-id="${esc(id)}">🔇 채팅 막기</button>`}<button data-act="kick" data-id="${esc(id)}">🚪 내보내기</button></span></li>`);
+  const muted = Object.entries(LS.muted).filter(([id]) => !peers.has(id)).map(([id, nm]) => `<li class="off"><span>🔇 ${esc(nm)} (나감)</span><button data-act="unmute" data-id="${esc(id)}">풀기</button></li>`);
+  const gone = Object.entries(LS.kicked).map(([id, nm]) => `<li class="off"><span>🚪 ${esc(nm)} (내보냄)</span><button data-act="unkick" data-id="${esc(id)}">다시 들어오게</button></li>`);
+  el.innerHTML = rows.length + muted.length + gone.length ? `<ul class="people">${rows.join('')}${muted.join('')}${gone.join('')}</ul>` : '<p>아직 다른 참가자가 없어요.</p>';
+}
+setInterval(() => { if (admin.on && !$('admin').classList.contains('hidden')) renderPeople(); }, 2000);
+async function adminDo(btn, fn, done){
+  if (admin.busy) return; admin.busy = true;
+  const label = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = '반영 중…'; }
+  try { await fn(); toast(done); renderAdmin(); }
+  catch (err) { toast(ERR[err.message] || '연결이 불안정해요. 다시 눌러 주세요'); if (btn) { btn.disabled = false; btn.textContent = label; } }
+  finally { admin.busy = false; }
+}
+$('admBody').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button:not([type=button])');
+  if (f.id === 'admLogin') {
+    admin.pin = f.elements.pin.value;
+    if (admin.busy) return; admin.busy = true; btn.disabled = true; $('admMsg').textContent = '확인 중…';
+    adminCall('login').then(() => { admin.on = true; toast('운영자 모드로 들어왔어요'); renderAdmin(); chatGate(); })
+      .catch(err => { admin.pin = ''; btn.disabled = false; $('admMsg').textContent = ERR[err.message] || '연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.'; })
+      .finally(() => { admin.busy = false; });
+    return;
+  }
+  if (f.dataset.op === 'notice') {
+    const text = clean(f.elements.text.value, 120); if (!text) return;
+    adminDo(btn, () => adminCall('set', {notice: text}), '공지를 띄웠어요');
+  }
+  if (f.dataset.op === 'lecture') {
+    const yt = ytId(f.elements.yt.value), zoom = f.elements.zoom.value.trim();
+    if (yt === null) { toast('유튜브 주소를 확인해 주세요'); return; }
+    if (zoom && !/^https:\/\/\S+$/.test(zoom)) { toast('ZOOM 링크는 https:// 로 시작해야 해요'); return; }
+    adminDo(btn, () => adminCall('set', {lecture: {id: f.elements.id.value, title: clean(f.elements.title.value, 40), youtubeId: yt, zoomUrl: zoom}}), '강의 스크린을 바꿨어요');
+  }
+});
+$('admBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, nm = id && (peers.get(id) || {}).name || LS.muted[id] || LS.kicked[id] || '참가자';
+  switch (b.dataset.act) {
+    case 'noticeOff': return adminDo(b, () => adminCall('set', {notice: ''}), '공지를 내렸어요');
+    case 'chat': return adminDo(b, () => adminCall('set', {chatOff: !LS.chatOff}), LS.chatOff ? '채팅을 다시 열었어요' : '채팅을 멈췄어요');
+    case 'clear': if (!confirm('모두의 채팅창을 비울까요?')) return; return adminDo(b, () => adminCall('set', {clear: 1}), '채팅창을 비웠어요');
+    case 'mute': return adminDo(b, () => adminCall('set', {mute: {id, name: nm}}), `${nm}님 채팅을 막았어요`);
+    case 'unmute': return adminDo(b, () => adminCall('set', {unmute: id}), `${nm}님 채팅을 풀었어요`);
+    case 'kick': if (!confirm(`${nm}님을 라운지에서 내보낼까요?`)) return; return adminDo(b, () => adminCall('set', {kick: {id, name: nm}}), `${nm}님을 내보냈어요`);
+    case 'unkick': return adminDo(b, () => adminCall('set', {unkick: id}), `${nm}님이 다시 들어올 수 있어요`);
+  }
+});
 
 /* ---------- 구역 패널 ---------- */
 function fmt(s){ const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
@@ -538,9 +753,10 @@ function drawPerson(p, isMe, t){
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + R - 2, R * .8, 5, 0, 0, 7); ctx.fill();
   if (isMe) { ctx.strokeStyle = 'rgba(242,181,68,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y + R - 2, R + 2, 7, 0, 0, 7); ctx.stroke(); }
   ctx.textAlign = 'center'; ctx.font = `34px ${EMOJI_FONT}`; ctx.fillText(avEmoji(p.av), p.x, p.y + 10 - bob);
-  ctx.font = font(700, 12); const nw = ctx.measureText(p.name || '').width + 12;
-  ctx.fillStyle = isMe ? 'rgba(242,181,68,.92)' : 'rgba(14,13,11,.8)'; rr(p.x - nw / 2, p.y + R + 2, nw, 18, 9); ctx.fill();
-  ctx.fillStyle = isMe ? '#1a1306' : '#f3efe6'; ctx.fillText(p.name || '', p.x, p.y + R + 15);
+  const staff = isStaff(p.id), label = (staff ? '🛠 ' : '') + (p.name || '');
+  ctx.font = font(700, 12); const nw = ctx.measureText(label).width + 12;
+  ctx.fillStyle = staff ? 'rgba(127,208,255,.95)' : isMe ? 'rgba(242,181,68,.92)' : 'rgba(14,13,11,.8)'; rr(p.x - nw / 2, p.y + R + 2, nw, 18, 9); ctx.fill();
+  ctx.fillStyle = staff || isMe ? '#1a1306' : '#f3efe6'; ctx.fillText(label, p.x, p.y + R + 15);
   const now = Date.now();
   if (p.emote && now < p.emoteUntil) { const k = 1 - (p.emoteUntil - now) / 1600; ctx.globalAlpha = 1 - k; ctx.font = `28px ${EMOJI_FONT}`; ctx.fillText(p.emote, p.x + 20, p.y - 24 - k * 30); ctx.globalAlpha = 1; }
   if (p.bubble && now < p.bubbleUntil) bubble(p.x, p.y - 26 - bob, p.bubble);
