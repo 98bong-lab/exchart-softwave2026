@@ -125,7 +125,10 @@ const CONFIG = {
   SIGNUP_URL: "https://youthmeta.co.kr/account/register.php?utm_source=lounge&utm_medium=booth",
   KAKAO_URL: "https://open.kakao.com/o/gpAmpOZi",
   BOOTH_URL: "../",          // 교육 신청 페이지
+  // 출석 체크를 받는 Apps Script 주소 (부스 신청 페이지와 같은 주소)
+  ATTEND_URL: "https://script.google.com/macros/s/AKfycbwIQuX7fTDVtBjcjH-f3tRDYmiw9lY9lwxNiB9b0oP1tb7JWHFjdjAChTfapU83zVxz9w/exec",
   LECTURE: {
+    id: "G2",                // 출석을 기록할 강의 ID (부스 페이지 SESSIONS의 id). 강의마다 바꾸기
     title: "EX차트 아카데미 라이브",
     youtubeId: "",           // 유튜브 라이브 영상 ID (예: dQw4w9WgXcQ). 비우면 '방송 준비 중'
     zoomUrl: "",             // ZOOM 링크. 비우면 '오픈채팅방에서 공지'
@@ -336,7 +339,7 @@ function sheetHTML(id){
         : `<div class="novideo">📺 지금은 방송 준비 중이에요.<br>강의 시간이 되면 여기서 바로 볼 수 있어요.</div>`}
       <div class="stack">${L.zoomUrl ? `<a class="btn btn-primary" href="${esc(L.zoomUrl)}" target="_blank" rel="noopener">💻 ZOOM으로 참여하기</a>`
         : `<a class="btn btn-ghost" href="${esc(CONFIG.KAKAO_URL)}" target="_blank" rel="noopener">💬 ZOOM 링크는 오픈채팅방에서 공지해요</a>`}
-      <button class="btn btn-ghost" disabled style="opacity:.55">✅ 출석 체크 (곧 열려요)</button></div>`;
+      ${attendHTML()}</div>`;
     case 'booth': return `<h2>📈 ${esc(CONFIG.CHART_NAME)} 체험 부스</h2><p>코인 차트, 이렇게 보면 쉬워져요.</p>
       <ul>${TOOLS.map(([t, d]) => `<li><b>${t}</b><small>${d}</small></li>`).join('')}</ul>
       <div class="stack"><a class="btn btn-primary" href="${esc(CONFIG.SIGNUP_URL)}" target="_blank" rel="noopener">${esc(CONFIG.CHART_NAME)} 무료로 시작하기</a>
@@ -366,7 +369,46 @@ function openSheet(id){
 }
 function closeSheet(){ $('sheet').classList.add('hidden'); document.body.classList.remove('sheet-open'); }
 $('sheetX').onclick = () => { closeSheet(); sheetZone = 'closed:' + (zone && zone.id); };
+/* ---------- 출석 체크 ---------- */
+const attendKey = () => 'lounge_attend_' + CONFIG.LECTURE.id;
+function attendHTML(){
+  if (!CONFIG.ATTEND_URL) return '';
+  if (localStorage.getItem(attendKey())) return `<div class="btn btn-ghost" style="border-color:var(--up);color:var(--up);cursor:default">✅ 출석 완료</div>`;
+  return `<button class="btn btn-ghost" data-attend="1">✅ 출석 체크하기</button>
+    <form id="attendForm" class="hidden" style="display:grid;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">
+      <b style="font-size:14px">출석 체크</b>
+      <small style="color:var(--muted);font-size:12px;line-height:1.5">교육 신청 때 쓴 이름과 휴대폰 뒤 4자리를 넣어 주세요. 출석 확인에만 써요.</small>
+      <input class="t" name="name" maxlength="20" placeholder="이름 (예: 홍길동)" autocomplete="name" required>
+      <input class="t" name="p4" maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="휴대폰 뒤 4자리" required>
+      <button class="btn btn-primary" type="submit">출석하기</button>
+      <small id="attendMsg" style="font-size:13px;line-height:1.5"></small>
+    </form>`;
+}
+$('sheetBody').addEventListener('submit', async e => {
+  if (e.target.id !== 'attendForm') return;
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button[type=submit]'), msg = $('attendMsg');
+  const name = clean(f.elements.name.value, 20), p4 = f.elements.p4.value.replace(/\D/g, '');
+  if (!name || p4.length !== 4) { msg.textContent = '이름과 휴대폰 뒤 4자리(숫자 4개)를 확인해 주세요.'; return; }
+  btn.disabled = true; btn.textContent = '확인 중…'; msg.textContent = '';
+  try {
+    const res = await fetch(CONFIG.ATTEND_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({action: 'attend', lecture: CONFIG.LECTURE.id, name, phone4: p4, nick: me.name})});
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'fail');
+    localStorage.setItem(attendKey(), '1');
+    toast('출석 완료!');
+    me.emote = '✅'; me.emoteUntil = Date.now() + 1600; net && net.emote('✅');
+    $('sheetBody').innerHTML = sheetHTML('lecture');
+    if (!j.matched && !j.already) sys('출석이 기록됐어요. 신청 내역에서 이름을 찾지 못해 직원이 한 번 더 확인할게요.');
+    else sys(j.already ? '이미 출석한 강의예요.' : '출석이 확인됐어요. 강의 끝까지 함께해요!');
+  } catch (err) {
+    btn.disabled = false; btn.textContent = '출석하기';
+    msg.textContent = '연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.';
+  }
+});
 $('sheetBody').addEventListener('click', e => {
+  if (e.target.closest('[data-attend]')) { e.target.closest('[data-attend]').classList.add('hidden'); $('attendForm').classList.remove('hidden'); $('attendForm').elements.name.focus(); return; }
   const a = e.target.closest('[data-av]'); if (a) { setAvatar(a.dataset.av); openSheet('bti'); }
   if (e.target.closest('[data-pick]')) {
     $('sheetBody').innerHTML = `<h2>아바타 고르기</h2><div class="avs">${AVATARS.map(v => `<button type="button" data-av="${v}" class="${v === me.av ? 'on' : ''}" title="${esc(avName(v))}">${avEmoji(v)}</button>`).join('')}</div>`;
