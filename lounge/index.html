@@ -36,6 +36,8 @@
   #top > *{pointer-events:auto}
   .chip{white-space:nowrap;background:rgba(14,13,11,.82);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;backdrop-filter:blur(6px)}
   .chip b{color:var(--up)}
+  .chip .ppl{display:none}
+  @media (max-width:700px){ .chip .ppl{display:inline} }
   #zones{display:flex;gap:6px}
   #zones button{background:rgba(14,13,11,.82);border:1px solid var(--line);border-radius:999px;color:var(--text);font:inherit;font-size:13px;padding:6px 10px;cursor:pointer}
   /* 구역 패널 */
@@ -69,22 +71,36 @@
   #notice{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:calc(52px + env(safe-area-inset-top));z-index:7;max-width:min(620px,calc(100% - 24px));display:flex;gap:10px;align-items:flex-start;background:var(--up);color:#1a1306;border-radius:14px;padding:10px 12px 10px 14px;font-size:15px;font-weight:700;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.4)}
   #notice button{flex:none;border:0;background:rgba(0,0,0,.12);color:#1a1306;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:13px}
   /* 운영자 */
+  #bagBtn{background:rgba(14,13,11,.82);border:1px solid var(--up);border-radius:999px;color:var(--up);font:inherit;font-size:13px;padding:6px 10px;cursor:pointer}
+  .items{list-style:none;display:grid;gap:8px;margin:10px 0}
+  .items li{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .items li.own{border-color:rgba(242,181,68,.6)}
+  .items .ie{font-size:28px;width:36px;text-align:center;filter:grayscale(1);opacity:.45}
+  .items li.own .ie{filter:none;opacity:1}
+  .items li div{flex:1;min-width:0;font-size:14px}
+  .items li small{display:block}
+  .items button{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;font:inherit;font-size:13px;padding:8px 10px;cursor:pointer}
+  .items li.own button{border-color:var(--up);color:var(--up)}
+  #bag details{margin-top:12px;font-size:13px;color:var(--muted)}
+  #bag summary{cursor:pointer;margin-bottom:8px}
   #admBtn{background:rgba(14,13,11,.82);border:1px solid #7fd0ff;border-radius:999px;color:#7fd0ff;font:inherit;font-size:13px;padding:6px 10px;cursor:pointer}
-  #admin{position:fixed;z-index:8;left:12px;top:calc(56px + env(safe-area-inset-top));width:360px;max-height:calc(100% - 80px);overflow:auto;background:rgba(18,22,28,.97);border:1px solid #7fd0ff;border-radius:16px;padding:16px}
-  #admin h2{font-size:18px;margin-bottom:8px;padding-right:28px;color:#7fd0ff}
-  #admin h3{font-size:14px;margin:16px 0 8px}
-  #admin p,#admin small{font-size:13px;color:var(--muted);line-height:1.5}
-  #admin .now{background:var(--bg);border-radius:8px;padding:6px 10px;margin-bottom:8px;color:var(--text)}
-  #admin .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);font-size:16px;cursor:pointer}
-  #admin .stack{display:grid;gap:8px}
-  #admin .row{display:flex;gap:8px}
-  #admin .btn{min-height:42px;font-size:14px}
-  #admin input.t,#admin select.t,#admin textarea.t{height:42px;font-size:14px}
-  #admin textarea.t{height:auto;padding:10px 14px;resize:vertical}
-  #admin select.t{appearance:auto;width:100%;min-width:0;text-overflow:ellipsis}
-  #admin .t{min-width:0;max-width:100%}
-  #admin form,#admin .row > *{min-width:0}
-  #admin{overflow-x:hidden}
+  #admin,#bag{position:fixed;z-index:8;left:12px;top:calc(56px + env(safe-area-inset-top));width:360px;max-height:calc(100% - 80px);overflow:auto;background:rgba(18,22,28,.97);border:1px solid #7fd0ff;border-radius:16px;padding:16px}
+  #admin h2,#bag h2{font-size:18px;margin-bottom:8px;padding-right:28px;color:#7fd0ff}
+  #admin h3,#bag h3{font-size:14px;margin:16px 0 8px}
+  #admin p,#bag p,#admin small,#bag small{font-size:13px;color:var(--muted);line-height:1.5}
+  #admin .now,#bag .now{background:var(--bg);border-radius:8px;padding:6px 10px;margin-bottom:8px;color:var(--text)}
+  #admin .x,#bag .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);font-size:16px;cursor:pointer}
+  #admin .stack,#bag .stack{display:grid;gap:8px}
+  #admin .row,#bag .row{display:flex;gap:8px}
+  #admin .btn,#bag .btn{min-height:42px;font-size:14px}
+  #admin input.t,#bag input.t,#admin select.t,#bag select.t,#admin textarea.t,#bag textarea.t{height:42px;font-size:14px}
+  #admin textarea.t,#bag textarea.t{height:auto;padding:10px 14px;resize:vertical}
+  #admin select.t,#bag select.t{appearance:auto;width:100%;min-width:0;text-overflow:ellipsis}
+  #admin .t,#bag .t{min-width:0;max-width:100%}
+  #admin form,#bag form,#admin .row > *,#bag .row > *{min-width:0}
+  #admin,#bag{overflow-x:hidden}
+  #bag{border-color:var(--up);background:rgba(26,22,14,.97)}
+  #bag h2{color:var(--up)}
   .people{list-style:none;display:grid;gap:6px}
   .people li{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px}
   .people li.off{opacity:.6}
@@ -98,8 +114,9 @@
     #log{max-height:110px}
     #sheet{max-height:40%}
     body.sheet-open #log{max-height:42px}
-    #admin{left:8px;right:8px;width:auto;max-height:calc(100% - 140px)}
-    #admBtn span{display:none}
+    #admin,#bag{left:8px;right:8px;width:auto;max-height:calc(100% - 140px)}
+    #admBtn span,#bagBtn span{display:none}
+    #top .chip .brand{display:none}
     #notice{font-size:14px}
   }
 </style>
@@ -126,13 +143,14 @@
 
 <!-- 상단 -->
 <div id="top" class="hidden">
-  <div class="chip">EX차트 <b>라운지</b> · <span id="count">1</span>명</div>
-  <div style="display:flex;gap:6px"><button id="admBtn" class="hidden">🛠<span> 운영</span></button><div id="zones"></div></div>
+  <div class="chip"><span class="brand">EX차트 <b>라운지</b> · </span><span class="ppl">👥 </span><span id="count">1</span>명</div>
+  <div style="display:flex;gap:6px"><button id="bagBtn">🎒<span> 아이템</span></button><button id="admBtn" class="hidden">🛠<span> 운영</span></button><div id="zones"></div></div>
 </div>
 <!-- 공지 -->
 <div id="notice" class="hidden" role="status"><span>📢 <span id="noticeText"></span></span><button id="noticeX" aria-label="공지 닫기">✕</button></div>
 <!-- 운영자 패널 (주소 끝에 ?admin 을 붙여 들어오면 버튼이 보임) -->
 <div id="admin" class="hidden"><button class="x" id="admX" aria-label="닫기">✕</button><div id="admBody"></div></div>
+<div id="bag" class="hidden"><button class="x" id="bagX" aria-label="닫기">✕</button><div id="bagBody"></div></div>
 <div id="kicked" class="hidden"><div><h2>라운지에서 나가게 되었어요</h2><p>운영 정책에 따라 입장이 제한되었어요.<br>문의는 오픈채팅방으로 남겨 주세요.</p><a class="btn btn-ghost" id="kickedKakao" target="_blank" rel="noopener">💬 오픈채팅방</a></div></div>
 
 <!-- 구역 패널 -->
@@ -265,7 +283,7 @@ $('enter').onclick = async () => {
   sys(`${n}님, 환영해요! ${'ontouchstart' in window ? '가고 싶은 곳을 누르면' : '방향키(WASD)나 클릭으로'} 이동해요.`);
   me.bubble = '안녕하세요! 👋'; me.bubbleUntil = Date.now() + 3000;
   if (!LS.chatOff && !LS.muted[me.id]) net.chat('안녕하세요! 👋', 'all');
-  chatGate(); setInterval(fetchState, 90000);
+  chatGate(); setInterval(fetchState, 90000); wearSync();
   if (admin.want) $('admBtn').classList.remove('hidden');
   if (LS.notice) { sys('📢 공지: ' + LS.notice.text); $('notice').classList.toggle('hidden', sessionStorage.getItem('lounge_notice_x') === String(LS.notice.at)); }
 };
@@ -380,7 +398,7 @@ $('emo').onclick = () => {
 };
 
 /* ---------- 운영 상태: 공지·강의 스크린·채팅 관리 (Apps Script에 저장, 서버 값만 믿음) ---------- */
-let LS = {v: 0, notice: null, lecture: null, chatOff: false, clearAt: 0, muted: {}, kicked: {}, staff: {}}, lsLoaded = false;
+let LS = {v: 0, notice: null, lecture: null, chatOff: false, clearAt: 0, muted: {}, kicked: {}, staff: {}, wear: {}}, lsLoaded = false;
 const LECTURE0 = {...CONFIG.LECTURE};
 const isStaff = id => !!(id && LS.staff[id]);
 let lastFetch = 0, fetchTimer = null;
@@ -400,7 +418,7 @@ function queueFetch(v){   // 알림이 오면 몇 초 안에 나눠서 받기 (�
 function applyState(s){
   if (!s || (+s.v || 0) < LS.v) return;
   const prev = LS, first = !lsLoaded; lsLoaded = true;
-  LS = {v: +s.v || 0, notice: s.notice || null, lecture: s.lecture || null, chatOff: !!s.chatOff, clearAt: +s.clearAt || 0, muted: s.muted || {}, kicked: s.kicked || {}, staff: s.staff || {}};
+  LS = {v: +s.v || 0, notice: s.notice || null, lecture: s.lecture || null, chatOff: !!s.chatOff, clearAt: +s.clearAt || 0, muted: s.muted || {}, kicked: s.kicked || {}, staff: s.staff || {}, wear: s.wear || prev.wear || {}};
   // 내보내기
   if (LS.kicked[me.id]) return kickOut();
   if (kickedId && me.id === kickedId) localStorage.removeItem('lounge_kicked_' + CONFIG.ROOM);
@@ -437,7 +455,7 @@ function kickOut(){
   try { localStorage.setItem('lounge_kicked_' + CONFIG.ROOM, me.id); } catch {}
   if (net && net.leave) try { net.leave(); } catch {}
   net = null; me.name = ''; peers.clear();
-  ['join', 'top', 'chat', 'sheet', 'admin', 'notice'].forEach(id => $(id).classList.add('hidden'));
+  ['join', 'top', 'chat', 'sheet', 'admin', 'bag', 'notice'].forEach(id => $(id).classList.add('hidden'));
   $('kickedKakao').href = CONFIG.KAKAO_URL;
   $('kicked').classList.remove('hidden');
 }
@@ -446,7 +464,7 @@ fetchState();
 
 /* ---------- 운영자 모드 (주소에 ?admin) ---------- */
 const admin = {on: false, pin: '', want: /[?&]admin\b/.test(location.search), busy: false, peopleSig: ''};
-$('admBtn').onclick = () => { const el = $('admin'); el.classList.toggle('hidden'); if (!el.classList.contains('hidden')) renderAdmin(); };
+$('admBtn').onclick = () => { const el = $('admin'); $('bag').classList.add('hidden'); el.classList.toggle('hidden'); if (!el.classList.contains('hidden')) renderAdmin(); };
 $('admX').onclick = () => $('admin').classList.add('hidden');
 async function adminCall(op, data){
   const res = await fetch(CONFIG.ATTEND_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
@@ -544,6 +562,90 @@ $('admBody').addEventListener('click', e => {
   }
 });
 
+/* ---------- 내 아이템 (1단계: 출석·구독자 무료 지급. 착용은 서버가 확인한 것만 남에게 보임) ---------- */
+const ITEMS = {
+  attend: {e: '🎓', name: '출석 학사모', how: '강의실에서 출석 체크하면 받아요'},
+  sub: {e: '💎', name: '구독자 이름표', how: `${CONFIG.CHART_NAME} 구독자 인증하면 받아요`}
+};
+const ITEM_ERR = {
+  not_sub: `구독 내역을 찾지 못했어요. 구독 중인데 안 되면 직원에게 말해 주세요.`,
+  not_found: '교육 신청 내역에서 찾지 못했어요. 신청 때 쓴 이름과 번호인지 확인해 주세요.',
+  none: '이 이름·번호로 받은 아이템이 없어요.', input: '이름과 휴대폰 뒤 4자리(숫자 4개)를 확인해 주세요.'
+};
+let my = (() => { try { return JSON.parse(localStorage.getItem('lounge_items')) || {}; } catch { return {}; } })();
+my.items = my.items || []; my.wear = my.wear || [];
+const saveMy = () => { try { localStorage.setItem('lounge_items', JSON.stringify(my)); } catch {} };
+async function itemsCall(body){
+  const res = await fetch(CONFIG.ATTEND_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  return res.json();
+}
+let wearBusy = false, wearAgain = false;
+async function wearSync(){
+  if (!my.token || !me.name || !CONFIG.ATTEND_URL) return;
+  if (wearBusy) { wearAgain = true; return; }
+  wearBusy = true;
+  try {
+    const j = await itemsCall({action: 'items_wear', room: CONFIG.ROOM, token: my.token, id: me.id, wear: my.wear});
+    if (j.ok) { my.items = j.items; my.wear = j.wear; saveMy(); applyState(j.state); net && net.admin && net.admin(0); }
+    else if (j.error === 'token') { my = {items: [], wear: []}; saveMy(); }
+  } catch {}
+  wearBusy = false;
+  if (wearAgain) { wearAgain = false; wearSync(); }
+  if (!$('bag').classList.contains('hidden')) renderBag();
+}
+function grantFrom(j, msg){
+  if (!j || !j.token) return;
+  const fresh = (j.items || []).filter(k => !my.items.includes(k));
+  my.token = j.token; my.items = j.items || [];
+  my.wear = [...new Set([...my.wear.filter(k => my.items.includes(k)), ...fresh])];   // 새로 받은 건 바로 착용
+  saveMy(); wearSync();
+  if (fresh.length) { toast(msg || `${fresh.map(k => ITEMS[k].e).join(' ')} 아이템을 받았어요!`); me.emote = ITEMS[fresh[0]].e; me.emoteUntil = Date.now() + 1600; net && net.emote(me.emote); }
+  if (!$('bag').classList.contains('hidden')) renderBag();
+}
+const p4form = (id, label) => `<form id="${id}" class="stack hidden" style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">
+  <b style="font-size:14px">${label}</b><small>교육 신청 때 쓴 이름과 휴대폰 뒤 4자리를 넣어 주세요.</small>
+  <input class="t" name="name" maxlength="20" placeholder="이름" autocomplete="name" required>
+  <input class="t" name="p4" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="휴대폰 뒤 4자리" required>
+  <button class="btn btn-primary">확인</button></form>`;
+function renderBag(){
+  const verified = LS.wear[me.id] || [];
+  $('bagBody').innerHTML = `<h2>🎒 내 아이템</h2><p>강의에 출석하거나 ${esc(CONFIG.CHART_NAME)}를 구독하면 무료로 받아요. 착용하면 라운지의 모든 사람에게 보여요.</p>
+  <ul class="items">${Object.entries(ITEMS).map(([k, it]) => {
+    const own = my.items.includes(k), worn = my.wear.includes(k);
+    const state = own ? (worn ? (verified.includes(k) ? '착용 중' : '착용 중 (반영 중…)') : '보관 중') : it.how;
+    const btn = own ? `<button data-wear="${k}">${worn ? '벗기' : '착용'}</button>`
+      : k === 'attend' ? '<button data-go="lecture">강의실로</button>' : '<button data-open="subForm">인증</button>';
+    return `<li class="${own ? 'own' : ''}"><span class="ie">${it.e}</span><div><b>${it.name}</b><small>${state}</small></div>${btn}</li>`;
+  }).join('')}</ul>
+  ${my.items.includes('sub') ? '' : p4form('subForm', `💎 ${esc(CONFIG.CHART_NAME)} 구독자 인증`)}
+  <details><summary>다른 기기에서 받은 아이템 불러오기</summary>${p4form('restoreForm', '아이템 불러오기').replace('stack hidden', 'stack')}</details>
+  <small id="bagMsg" style="display:block;margin-top:8px"></small>`;
+}
+$('bagBtn').onclick = () => { const el = $('bag'); $('admin').classList.add('hidden'); el.classList.toggle('hidden'); if (!el.classList.contains('hidden')) renderBag(); };
+$('bagX').onclick = () => $('bag').classList.add('hidden');
+$('bagBody').addEventListener('click', e => {
+  const w = e.target.closest('[data-wear]');
+  if (w) { const k = w.dataset.wear; my.wear = my.wear.includes(k) ? my.wear.filter(x => x !== k) : [...my.wear, k]; saveMy(); renderBag(); wearSync(); return; }
+  if (e.target.closest('[data-go]')) { $('bag').classList.add('hidden'); const [x, y] = JUMP.lecture; me.x = x; me.y = y; target = null; net && net.move(); return; }
+  const o = e.target.closest('[data-open]'); if (o) { o.classList.add('hidden'); $(o.dataset.open).classList.remove('hidden'); $(o.dataset.open).elements.name.focus(); }
+});
+$('bagBody').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button'), msg = $('bagMsg');
+  const name = clean(f.elements.name.value, 20), p4 = f.elements.p4.value.replace(/\D/g, '');
+  if (!name || p4.length !== 4) { msg.textContent = ITEM_ERR.input; return; }
+  btn.disabled = true; btn.textContent = '확인 중…'; msg.textContent = '';
+  try {
+    const j = await itemsCall({action: f.id === 'subForm' ? 'items_sub' : 'items_restore', name, phone4: p4});
+    if (!j.ok) throw new Error(j.error);
+    grantFrom(j, f.id === 'subForm' ? '💎 구독자 이름표를 받았어요!' : '아이템을 불러왔어요');
+    renderBag();
+  } catch (err) {
+    btn.disabled = false; btn.textContent = '확인';
+    msg.textContent = ITEM_ERR[err.message] || '연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.';
+  }
+});
+
 /* ---------- 구역 패널 ---------- */
 function fmt(s){ const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
 function sheetHTML(id){
@@ -612,6 +714,7 @@ $('sheetBody').addEventListener('submit', async e => {
     const j = await res.json();
     if (!j.ok) throw new Error(j.error || 'fail');
     localStorage.setItem(attendKey(), '1');
+    if (j.token) grantFrom(j, '🎓 출석 학사모를 받았어요! 🎒 아이템에서 볼 수 있어요');
     toast('출석 완료!');
     me.emote = '✅'; me.emoteUntil = Date.now() + 1600; net && net.emote('✅');
     $('sheetBody').innerHTML = sheetHTML('lecture');
@@ -753,10 +856,15 @@ function drawPerson(p, isMe, t){
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + R - 2, R * .8, 5, 0, 0, 7); ctx.fill();
   if (isMe) { ctx.strokeStyle = 'rgba(242,181,68,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y + R - 2, R + 2, 7, 0, 0, 7); ctx.stroke(); }
   ctx.textAlign = 'center'; ctx.font = `34px ${EMOJI_FONT}`; ctx.fillText(avEmoji(p.av), p.x, p.y + 10 - bob);
-  const staff = isStaff(p.id), label = (staff ? '🛠 ' : '') + (p.name || '');
+  const staff = isStaff(p.id), worn = LS.wear[p.id] || [], sub = worn.includes('sub');
+  if (worn.includes('attend')) { ctx.font = `20px ${EMOJI_FONT}`; ctx.fillText('🎓', p.x + 13, p.y - 12 - bob); }
+  const label = (staff ? '🛠 ' : '') + (sub ? '💎 ' : '') + (p.name || '');
   ctx.font = font(700, 12); const nw = ctx.measureText(label).width + 12;
-  ctx.fillStyle = staff ? 'rgba(127,208,255,.95)' : isMe ? 'rgba(242,181,68,.92)' : 'rgba(14,13,11,.8)'; rr(p.x - nw / 2, p.y + R + 2, nw, 18, 9); ctx.fill();
-  ctx.fillStyle = staff || isMe ? '#1a1306' : '#f3efe6'; ctx.fillText(label, p.x, p.y + R + 15);
+  let tag = staff ? 'rgba(127,208,255,.95)' : isMe ? 'rgba(242,181,68,.92)' : 'rgba(14,13,11,.8)';
+  if (sub && !staff) { tag = ctx.createLinearGradient(p.x - nw / 2, 0, p.x + nw / 2, 0); tag.addColorStop(0, '#f7d37a'); tag.addColorStop(.5, '#fff1c4'); tag.addColorStop(1, '#e0a83a'); }
+  ctx.fillStyle = tag; rr(p.x - nw / 2, p.y + R + 2, nw, 18, 9); ctx.fill();
+  if (sub && !staff) { ctx.strokeStyle = isMe ? '#1a1306' : 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.stroke(); }
+  ctx.fillStyle = staff || isMe || sub ? '#1a1306' : '#f3efe6'; ctx.fillText(label, p.x, p.y + R + 15);
   const now = Date.now();
   if (p.emote && now < p.emoteUntil) { const k = 1 - (p.emoteUntil - now) / 1600; ctx.globalAlpha = 1 - k; ctx.font = `28px ${EMOJI_FONT}`; ctx.fillText(p.emote, p.x + 20, p.y - 24 - k * 30); ctx.globalAlpha = 1; }
   if (p.bubble && now < p.bubbleUntil) bubble(p.x, p.y - 26 - bob, p.bubble);
@@ -778,7 +886,7 @@ function frame(t){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__lounge = {me, peers, CONFIG, tick: (n = 1) => { for (let i = 0; i < n; i++) step(1 / 30); }}; // 테스트용
+window.__lounge = {me, peers, CONFIG, get LS(){ return LS; }, tick: (n = 1) => { for (let i = 0; i < n; i++) step(1 / 30); }}; // 테스트용
 </script>
 </body>
 </html>
