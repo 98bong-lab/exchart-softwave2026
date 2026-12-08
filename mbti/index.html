@@ -357,6 +357,7 @@ function finish(){
   const [k] = counts();
   const code = k.map((v, x) => BTI.AX[x][v >= 2 ? 0 : 1]).join('');
   const p = k.join('');
+  try { localStorage.setItem('coinbti', code); } catch {}   // EX차트 라운지 아바타로 사용
   history.replaceState(null, '', `?t=${code}&p=${p}` + (friend ? `&vs=${friend}` : ''));
   renderResult(code, {mode: 'mine', p, vs: friend});
 }

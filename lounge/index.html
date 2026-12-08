@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>EX차트 라운지</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e0d0b">
+<link rel="icon" href="../app/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--bg:#0e0d0b;--panel:#1a1814;--line:#3a352b;--text:#f3efe6;--muted:#a8a091;--up:#f2b544;--down:#ff5c6c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  .hidden{display:none!important}
+  canvas{display:block;position:fixed;inset:0;touch-action:none}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;text-align:center;padding:0 12px}
+  .btn-primary{background:var(--up);color:#1a1306}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  /* 입장 화면 */
+  #join{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:max(24px,env(safe-area-inset-top)) 20px 32px}
+  #join .in{max-width:460px;margin:0 auto}
+  #join h1{font-size:30px;line-height:1.3;letter-spacing:-.03em;margin:10px 0 6px}
+  #join h1 em{font-style:normal;color:var(--up)}
+  #join p.sub{color:var(--muted);font-size:15px;margin-bottom:20px}
+  label.f{display:block;font-size:14px;color:var(--muted);margin:16px 0 6px}
+  input.t{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-size:17px;padding:0 14px}
+  input.t:focus{outline:2px solid var(--up);border-color:transparent}
+  .avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .avs button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:26px;cursor:pointer}
+  .avs button.on{border-color:var(--up);background:rgba(242,181,68,.15)}
+  .avname{font-size:13px;color:var(--up);margin-top:8px;min-height:20px}
+  .mode{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+  /* 상단 바 */
+  #top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;pointer-events:none}
+  #top > *{pointer-events:auto}
+  .chip{white-space:nowrap;background:rgba(14,13,11,.82);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;backdrop-filter:blur(6px)}
+  .chip b{color:var(--up)}
+  #zones{display:flex;gap:6px}
+  #zones button{background:rgba(14,13,11,.82);border:1px solid var(--line);border-radius:999px;color:var(--text);font:inherit;font-size:13px;padding:6px 10px;cursor:pointer}
+  /* 구역 패널 */
+  #sheet{position:fixed;z-index:6;right:12px;top:calc(56px + env(safe-area-inset-top));width:340px;max-height:calc(100% - 150px);overflow:auto;background:rgba(26,24,20,.96);border:1px solid var(--line);border-radius:16px;padding:16px}
+  #sheet h2{font-size:18px;margin-bottom:4px;padding-right:28px}
+  #sheet .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);font-size:16px;cursor:pointer}
+  #sheet p{font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.55}
+  #sheet .stack{display:grid;gap:8px}
+  #sheet ul{list-style:none;display:grid;gap:8px;margin-bottom:12px}
+  #sheet li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5}
+  #sheet li small{display:block;color:var(--muted);font-size:12px}
+  .video{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000;margin-bottom:10px}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .novideo{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--muted);font-size:14px;margin-bottom:10px}
+  /* 채팅 */
+  #chat{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;width:340px;max-width:calc(100% - 24px)}
+  #log{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:3px;margin-bottom:8px;font-size:13px;line-height:1.45}
+  #log div{background:rgba(14,13,11,.75);border-radius:8px;padding:3px 8px;align-self:flex-start;max-width:100%}
+  #log b{color:var(--up)}
+  #log .tbl b{color:#7fd0ff}
+  #log .sys{color:var(--muted)}
+  .bar2{display:flex;gap:6px}
+  .bar2 input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(26,24,20,.95);color:var(--text);font:inherit;font-size:15px;padding:0 12px}
+  .bar2 button{height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:rgba(26,24,20,.95);color:var(--text);font-size:19px;cursor:pointer}
+  .scope{font-size:12px;color:var(--muted);margin:0 0 4px 2px}
+  .scope b{color:#7fd0ff}
+  .toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:#24211b;border:1px solid var(--up);padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+  @media (max-width:700px){
+    #sheet{left:8px;right:8px;width:auto;top:auto;bottom:calc(118px + env(safe-area-inset-bottom));max-height:46%}
+    #zones button span{display:none}
+    #chat{left:8px;right:8px;width:auto;max-width:none}
+    #log{max-height:110px}
+    #sheet{max-height:40%}
+    body.sheet-open #log{max-height:42px}
+  }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- 입장 -->
+<section id="join">
+  <div class="in">
+    <div class="chip" style="display:inline-block">EX차트 <b>라운지</b></div>
+    <h1>캐릭터로 들어오는<br><em>EX차트 라운지</em></h1>
+    <p class="sub">강의 듣고, 차트 구경하고, 같은 유형끼리 수다 떠는 곳. 가입 없이 닉네임만 있으면 돼요.</p>
+    <label class="f" for="nick">닉네임</label>
+    <input class="t" id="nick" maxlength="12" placeholder="예: 존버하는 코린이" autocomplete="nickname">
+    <label class="f">아바타 <span style="font-size:12px">(코인 BTI 결과가 있으면 자동 선택)</span></label>
+    <div class="avs" id="avs"></div>
+    <div class="avname" id="avname"></div>
+    <button class="btn btn-primary" id="enter" style="margin-top:18px">라운지 입장하기</button>
+    <a class="btn btn-ghost" href="../mbti/" target="_blank" rel="noopener" style="margin-top:8px">🧪 내 코인 BTI 먼저 알아보기</a>
+    <p class="mode" id="mode"></p>
+  </div>
+</section>
+
+<!-- 상단 -->
+<div id="top" class="hidden">
+  <div class="chip">EX차트 <b>라운지</b> · <span id="count">1</span>명</div>
+  <div id="zones"></div>
+</div>
+
+<!-- 구역 패널 -->
+<div id="sheet" class="hidden"><button class="x" id="sheetX" aria-label="닫기">✕</button><div id="sheetBody"></div></div>
+
+<!-- 채팅 -->
+<div id="chat" class="hidden">
+  <div id="log" aria-live="polite"></div>
+  <div class="scope" id="scope"></div>
+  <div class="bar2">
+    <input id="msg" maxlength="80" placeholder="메시지 입력 후 Enter" enterkeyhint="send">
+    <button id="emo" title="반응">👏</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ================= 설정 ================= */
+const CONFIG = {
+  // Supabase 프로젝트 값 (설정 → API). 비워 두면 '혼자 테스트 모드'(같은 브라우저의 탭끼리만 연결)
+  SUPABASE_URL: "",
+  SUPABASE_KEY: "",          // anon 또는 publishable 키 (공개용 키)
+  ROOM: "main",              // 방 이름. 행사별로 바꾸면 방이 나뉨
+  CHART_NAME: "EX차트",
+  SIGNUP_URL: "https://youthmeta.co.kr/account/register.php?utm_source=lounge&utm_medium=booth",
+  KAKAO_URL: "https://open.kakao.com/o/gpAmpOZi",
+  BOOTH_URL: "../",          // 교육 신청 페이지
+  LECTURE: {
+    title: "EX차트 아카데미 라이브",
+    youtubeId: "",           // 유튜브 라이브 영상 ID (예: dQw4w9WgXcQ). 비우면 '방송 준비 중'
+    zoomUrl: "",             // ZOOM 링크. 비우면 '오픈채팅방에서 공지'
+  },
+  SESSIONS: [
+    {title: "블록체인 비전 (ZOOM)", start: "2026-12-05T16:00:00+09:00", place: "온라인"},
+    {title: "차트 사용법", start: "2026-12-06T14:00:00+09:00", place: "송파 · 경찰병원역 4번 출구 미래빌딩"},
+    {title: "차트 사용법", start: "2026-12-07T19:00:00+09:00", place: "강남 · 강남역 11번 출구 YBM빌딩 4층"},
+    {title: "차트 사용법", start: "2026-12-09T19:00:00+09:00", place: "강남 · 강남역 11번 출구 YBM빌딩 4층"}
+  ]
+};
+/* ======================================= */
+
+const TYPES = {
+  SCAR: ['🎯', '타점 장인 스나이퍼'], SCAI: ['🏄', '1분봉 위의 서퍼'], SCDR: ['🔪', '칼손절 사무라이'], SCDI: ['🦊', '눈치 100단 여우'],
+  SNAR: ['🏎️', '속보 0.1초 반응러'], SNAI: ['🔥', '단톡방 떡상 헌터'], SNDR: ['📡', '찌라시 걸러내는 레이더'], SNDI: ['🐿️', '도토리 모으는 다람쥐'],
+  LCAR: ['🛗', '불장 엘리베이터 탑승객'], LCAI: ['🦈', '고래 따라다니는 빨판상어'], LCDR: ['🐢', '분할매수 거북이'], LCDI: ['🌳', '앱 삭제형 정원사'],
+  LNAR: ['🧭', '백서 정독 전략가'], LNAI: ['🚀', '가즈아 우주비행사'], LNDR: ['📚', '펀더멘털 도서관장'], LNDI: ['🏔️', '존버 도사']
+};
+const AVATARS = ['BASIC', ...Object.keys(TYPES)];
+const avEmoji = a => TYPES[a] ? TYPES[a][0] : '🙂';
+const avName = a => TYPES[a] ? TYPES[a][1] : '기본 캐릭터';
+const TOOLS = [['📈 6가지 전략 차트', '내 성향에 맞는 전략 차트 하나로 판단을 단순하게'], ['🔔 실시간 알람', '상승·하락 시그널을 앱 알림으로 바로'], ['🐋 블록체인 내비게이션', '고래 자금 흐름과 청산 구간으로 큰 흐름 확인'], ['📰 AI 뉴스 브리핑', '크립토 뉴스를 하루 5분 핵심만']];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); }
+
+/* ---------- 맵 (월드 1280×800) ---------- */
+const WW = 1280, WH = 800, R = 18;   // R: 캐릭터 반지름
+const ZONES = [
+  {id: 'lecture', name: '🎓 강의실',        x: 0,   y: 0,   w: 500, h: 300, color: '#1c2236'},
+  {id: 'booth',   name: '📈 EX차트 체험 부스', x: 500, y: 0,   w: 380, h: 300, color: '#2a2112'},
+  {id: 'bti',     name: '🧪 코인 BTI 존',    x: 880, y: 0,   w: 400, h: 300, color: '#231a2e'},
+  {id: 'lounge',  name: '☕ 라운지',          x: 0,   y: 300, w: 880, h: 320, color: '#1d2620'},
+  {id: 'board',   name: '📋 게시판',          x: 880, y: 300, w: 400, h: 320, color: '#262019'},
+  {id: 'gate',    name: '🚪 입구',            x: 0,   y: 620, w: 1280, h: 180, color: '#17150f'}
+];
+const T = 12; // 벽 두께
+const WALLS = [
+  // 위쪽 방들과 아래를 나누는 벽 (문: 강의실·부스·BTI)
+  [0, 300 - T / 2, 210, T], [310, 300 - T / 2, 330, T], [740, 300 - T / 2, 290, T], [1130, 300 - T / 2, 150, T],
+  // 라운지·게시판과 입구를 나누는 벽 (문: 라운지·게시판)
+  [0, 620 - T / 2, 390, T], [490, 620 - T / 2, 540, T], [1130, 620 - T / 2, 150, T],
+  // 세로 벽
+  [500 - T / 2, 0, T, 300], [880 - T / 2, 0, T, 300], [880 - T / 2, 300, T, 110], [880 - T / 2, 510, T, 110]
+];
+const TABLES = [
+  {id: 'S', name: '단타 테이블', x: 120, y: 400}, {id: 'L', name: '장투 테이블', x: 330, y: 400},
+  {id: 'C', name: '차트파 테이블', x: 540, y: 400}, {id: 'N', name: '뉴스파 테이블', x: 750, y: 400},
+  {id: 'A', name: '공격파 테이블', x: 120, y: 540}, {id: 'D', name: '방어파 테이블', x: 330, y: 540},
+  {id: 'R', name: '원칙파 테이블', x: 540, y: 540}, {id: 'I', name: '감각파 테이블', x: 750, y: 540}
+];
+const TABLE_R = 78;
+const SPAWN = {x: 640, y: 720};
+const PROPS = [ // [이모지, x, y, 크기]
+  ['🪴', 30, 640, 30], ['🪴', 1250, 640, 30], ['🤖', 640, 660, 40],
+  ['🖥️', 690, 90, 46], ['📊', 590, 110, 34], ['📱', 790, 110, 34],
+  ['🧪', 1080, 90, 46], ['📋', 1080, 400, 52], ['💬', 1180, 520, 34], ['🗓️', 980, 520, 34]
+];
+
+const blocked = (x, y) => x < R || y < R || x > WW - R || y > WH - R ||
+  WALLS.some(([wx, wy, w, h]) => x + R > wx && x - R < wx + w && y + R > wy && y - R < wy + h) ||
+  inRect(x, y, 30 - R, 20 - R, 440 + 2 * R, 56 + 2 * R); // 강의 스크린
+function inRect(x, y, rx, ry, rw, rh){ return x >= rx && x <= rx + rw && y >= ry && y <= ry + rh; }
+const zoneAt = (x, y) => ZONES.find(z => inRect(x, y, z.x, z.y, z.w, z.h));
+const tableAt = (x, y) => TABLES.find(t => Math.hypot(t.x - x, t.y - y) < TABLE_R);
+
+/* ---------- 상태 ---------- */
+const me = {id: (crypto.randomUUID ? crypto.randomUUID() : String(Math.random())).slice(0, 12), name: '', av: 'BASIC', x: SPAWN.x + (Math.random() * 120 - 60), y: SPAWN.y, bubble: '', bubbleUntil: 0, emote: '', emoteUntil: 0};
+const peers = new Map();   // id → {name, av, x, y, tx, ty, seen, bubble...}
+const keys = new Set();
+let target = null, zone = null, table = null, sheetZone = null, net = null;
+
+/* ---------- 입장 화면 ---------- */
+let pick = TYPES[localStorage.getItem('coinbti')] ? localStorage.getItem('coinbti') : 'BASIC';
+$('nick').value = localStorage.getItem('lounge_nick') || '';
+function renderAvs(){
+  $('avs').innerHTML = AVATARS.map(a => `<button type="button" data-a="${a}" class="${a === pick ? 'on' : ''}" title="${esc(avName(a))}">${avEmoji(a)}</button>`).join('');
+  $('avname').textContent = avName(pick) + (pick !== 'BASIC' && pick === localStorage.getItem('coinbti') ? ' · 내 코인 BTI' : '');
+}
+$('avs').onclick = e => { const b = e.target.closest('button'); if (!b) return; pick = b.dataset.a; renderAvs(); };
+renderAvs();
+$('mode').textContent = CONFIG.SUPABASE_URL ? '' : '혼자 테스트 모드: 이 브라우저의 다른 탭끼리만 연결돼요';
+window.addEventListener('storage', e => { if (e.key === 'coinbti' && TYPES[e.newValue]) { pick = e.newValue; renderAvs(); if (me.name) setAvatar(e.newValue); } });
+
+$('enter').onclick = async () => {
+  const n = clean($('nick').value, 12);
+  if (!n) { $('nick').focus(); toast('닉네임을 입력해 주세요'); return; }
+  localStorage.setItem('lounge_nick', n);
+  me.name = n; me.av = pick;
+  $('join').classList.add('hidden'); ['top', 'chat'].forEach(id => $(id).classList.remove('hidden'));
+  net = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY ? await supaNet() : localNet();
+  sys(`${n}님, 환영해요! ${'ontouchstart' in window ? '가고 싶은 곳을 누르면' : '방향키(WASD)나 클릭으로'} 이동해요.`);
+  me.bubble = '안녕하세요! 👋'; me.bubbleUntil = Date.now() + 3000;
+  net.chat('안녕하세요! 👋', 'all');
+};
+$('nick').addEventListener('keydown', e => { if (e.key === 'Enter') $('enter').click(); });
+
+function setAvatar(a){ me.av = a; net && net.state(); toast(`${avName(a)} 아바타로 바뀌었어요`); }
+
+/* ---------- 네트워크: 혼자 테스트 모드 (BroadcastChannel) ---------- */
+function localNet(){
+  const bc = new BroadcastChannel('ex-lounge-' + CONFIG.ROOM);
+  const send = m => bc.postMessage({...m, id: me.id});
+  bc.onmessage = ({data: m}) => onMsg(m);
+  const hello = () => send({t: 'state', name: me.name, av: me.av, x: me.x, y: me.y});
+  hello(); setInterval(hello, 2000);
+  setInterval(() => { const now = Date.now(); for (const [id, p] of peers) if (now - p.seen > 6000) { peers.delete(id); } updateCount(); }, 2000);
+  addEventListener('pagehide', () => send({t: 'bye'}));
+  return {
+    move: () => send({t: 'move', x: me.x, y: me.y}),
+    chat: (text, scope) => send({t: 'chat', text, scope}),
+    emote: e => send({t: 'emote', e}),
+    state: hello
+  };
+}
+
+/* ---------- 네트워크: Supabase Realtime ---------- */
+async function supaNet(){
+  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+  const ch = sb.channel('lounge-' + CONFIG.ROOM, {config: {presence: {key: me.id}, broadcast: {self: false}}});
+  const send = (event, payload) => ch.send({type: 'broadcast', event, payload: {...payload, id: me.id}});
+  ch.on('broadcast', {event: 'm'}, ({payload}) => onMsg(payload));
+  ch.on('presence', {event: 'sync'}, () => {
+    const st = ch.presenceState(), alive = new Set();
+    for (const [id, arr] of Object.entries(st)) {
+      if (id === me.id || !arr[0]) continue; alive.add(id);
+      onMsg({...arr[0], t: 'state', id});
+    }
+    for (const id of [...peers.keys()]) if (!alive.has(id)) peers.delete(id);
+    updateCount();
+  });
+  const track = () => ch.track({name: me.name, av: me.av, x: Math.round(me.x), y: Math.round(me.y)});
+  await new Promise(res => ch.subscribe(s => { if (s === 'SUBSCRIBED') { track(); res(); } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { toast('연결이 불안정해요. 새로고침해 주세요'); res(); } }));
+  setInterval(track, 5000); // 늦게 들어온 사람에게 현재 위치 알려 주기
+  return {
+    move: () => send('m', {t: 'move', x: Math.round(me.x), y: Math.round(me.y)}),
+    chat: (text, scope) => send('m', {t: 'chat', text, scope}),
+    emote: e => send('m', {t: 'emote', e}),
+    state: track
+  };
+}
+
+/* ---------- 받은 메시지 처리 ---------- */
+function onMsg(m){
+  if (!m || !m.id || m.id === me.id) return;
+  let p = peers.get(m.id);
+  if (m.t === 'bye') { peers.delete(m.id); updateCount(); return; }
+  if (!p) {
+    if (m.t !== 'state') return;   // 처음 보는 사람은 state로만 등록
+    p = {x: +m.x || SPAWN.x, y: +m.y || SPAWN.y, tx: +m.x || SPAWN.x, ty: +m.y || SPAWN.y, bubble: '', bubbleUntil: 0, emote: '', emoteUntil: 0};
+    peers.set(m.id, p);
+  }
+  p.seen = Date.now();
+  if (m.t === 'state') { p.name = clean(m.name, 12) || '손님'; p.av = TYPES[m.av] ? m.av : 'BASIC'; p.tx = +m.x || p.tx; p.ty = +m.y || p.ty; updateCount(); }
+  else if (m.t === 'move') { p.tx = +m.x; p.ty = +m.y; }
+  else if (m.t === 'chat') {
+    const text = clean(m.text, 80); if (!text) return;
+    const tid = m.scope && m.scope !== 'all' ? m.scope : null;
+    if (tid && (!table || table.id !== tid)) return;      // 다른 테이블 대화는 안 보임
+    p.bubble = text; p.bubbleUntil = Date.now() + 4500;
+    line(p.name || '손님', text, !!tid);
+  } else if (m.t === 'emote') { p.emote = clean(m.e, 4); p.emoteUntil = Date.now() + 1600; }
+}
+function updateCount(){ $('count').textContent = peers.size + 1; }
+
+/* ---------- 채팅 ---------- */
+function line(name, text, tbl){
+  const d = document.createElement('div'); if (tbl) d.className = 'tbl';
+  const b = document.createElement('b'); b.textContent = name + ' ';
+  d.append(b, document.createTextNode(text));
+  $('log').append(d); while ($('log').children.length > 40) $('log').firstChild.remove();
+  $('log').scrollTop = 1e6;
+}
+function sys(text){ const d = document.createElement('div'); d.className = 'sys'; d.textContent = text; $('log').append(d); $('log').scrollTop = 1e6; }
+let lastChat = 0;
+$('msg').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const text = clean($('msg').value, 80); if (!text) return;
+  if (Date.now() - lastChat < 800) { toast('조금 천천히 보내 주세요'); return; }
+  lastChat = Date.now();
+  const scope = table ? table.id : 'all';
+  net.chat(text, scope);
+  me.bubble = text; me.bubbleUntil = Date.now() + 4500;
+  line(me.name, text, !!table);
+  $('msg').value = '';
+});
+$('msg').addEventListener('keyup', e => e.stopPropagation());
+const EMOS = ['👏', '🚀', '😂', '💎', '🔥'];
+let emoIdx = 0;
+$('emo').onclick = () => {
+  const e = EMOS[emoIdx]; me.emote = e; me.emoteUntil = Date.now() + 1600; net.emote(e);
+  emoIdx = (emoIdx + 1) % EMOS.length; $('emo').textContent = EMOS[emoIdx];
+};
+
+/* ---------- 구역 패널 ---------- */
+function fmt(s){ const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
+function sheetHTML(id){
+  const L = CONFIG.LECTURE;
+  switch (id) {
+    case 'lecture': return `<h2>🎓 강의실</h2><p>${esc(L.title)}</p>
+      ${L.youtubeId ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(L.youtubeId)}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="강의 영상"></iframe></div>`
+        : `<div class="novideo">📺 지금은 방송 준비 중이에요.<br>강의 시간이 되면 여기서 바로 볼 수 있어요.</div>`}
+      <div class="stack">${L.zoomUrl ? `<a class="btn btn-primary" href="${esc(L.zoomUrl)}" target="_blank" rel="noopener">💻 ZOOM으로 참여하기</a>`
+        : `<a class="btn btn-ghost" href="${esc(CONFIG.KAKAO_URL)}" target="_blank" rel="noopener">💬 ZOOM 링크는 오픈채팅방에서 공지해요</a>`}
+      <button class="btn btn-ghost" disabled style="opacity:.55">✅ 출석 체크 (곧 열려요)</button></div>`;
+    case 'booth': return `<h2>📈 ${esc(CONFIG.CHART_NAME)} 체험 부스</h2><p>코인 차트, 이렇게 보면 쉬워져요.</p>
+      <ul>${TOOLS.map(([t, d]) => `<li><b>${t}</b><small>${d}</small></li>`).join('')}</ul>
+      <div class="stack"><a class="btn btn-primary" href="${esc(CONFIG.SIGNUP_URL)}" target="_blank" rel="noopener">${esc(CONFIG.CHART_NAME)} 무료로 시작하기</a>
+      <a class="btn btn-ghost" href="../app/" target="_blank" rel="noopener">📲 홈 화면에 차트 바로가기</a></div>`;
+    case 'bti': {
+      const mine = localStorage.getItem('coinbti');
+      return `<h2>🧪 코인 BTI 존</h2><p>테스트를 하면 결과 유형 캐릭터로 아바타가 바뀌어요.</p>
+      <div class="stack"><a class="btn btn-primary" href="../mbti/" target="_blank" rel="noopener">코인 BTI 테스트하기 (1분)</a>
+      ${TYPES[mine] && mine !== me.av ? `<button class="btn btn-ghost" data-av="${mine}">${TYPES[mine][0]} 내 유형 아바타로 바꾸기</button>` : ''}
+      <button class="btn btn-ghost" data-pick="1">아바타 직접 고르기</button></div>`;
+    }
+    case 'lounge': return table
+      ? `<h2>☕ ${esc(table.name)}</h2><p>테이블에 앉았어요. 지금 쓰는 채팅은 <b style="color:#7fd0ff">이 테이블 사람들에게만</b> 보여요. 테이블을 벗어나면 다시 전체 채팅이에요.</p>`
+      : `<h2>☕ 라운지</h2><p>테이블 근처로 가면 그 테이블 사람들끼리만 대화할 수 있어요. 내 코인 BTI 글자(S·L·C·N·A·D·R·I)와 같은 테이블을 찾아보세요.</p>`;
+    case 'board': {
+      const now = Date.now(), up = CONFIG.SESSIONS.filter(s => new Date(s.start).getTime() + 2 * 3600e3 > now);
+      return `<h2>📋 게시판</h2><p>다음 강의와 공지</p>
+      <ul>${up.length ? up.map(s => `<li><b>${fmt(s.start)}</b> ${esc(s.title)}<small>${esc(s.place)}</small></li>`).join('') : '<li>새 강의를 준비하고 있어요<small>오픈채팅방에서 가장 먼저 알려 드려요</small></li>'}</ul>
+      <div class="stack"><a class="btn btn-primary" href="${esc(CONFIG.BOOTH_URL)}" target="_blank" rel="noopener">무료 교육 신청하기</a>
+      <a class="btn btn-ghost" href="${esc(CONFIG.KAKAO_URL)}" target="_blank" rel="noopener">💬 오픈채팅방 입장하기</a></div>`;
+    }
+    default: return `<h2>🚪 입구</h2><p>🤖 안내봇: 위쪽은 강의실·차트 부스·코인 BTI 존, 가운데는 라운지와 게시판이에요. 오른쪽 위 버튼으로 바로 갈 수도 있어요!</p>`;
+  }
+}
+function openSheet(id){
+  sheetZone = id; $('sheetBody').innerHTML = sheetHTML(id); $('sheet').classList.remove('hidden'); document.body.classList.add('sheet-open');
+}
+function closeSheet(){ $('sheet').classList.add('hidden'); document.body.classList.remove('sheet-open'); }
+$('sheetX').onclick = () => { closeSheet(); sheetZone = 'closed:' + (zone && zone.id); };
+$('sheetBody').addEventListener('click', e => {
+  const a = e.target.closest('[data-av]'); if (a) { setAvatar(a.dataset.av); openSheet('bti'); }
+  if (e.target.closest('[data-pick]')) {
+    $('sheetBody').innerHTML = `<h2>아바타 고르기</h2><div class="avs">${AVATARS.map(v => `<button type="button" data-av="${v}" class="${v === me.av ? 'on' : ''}" title="${esc(avName(v))}">${avEmoji(v)}</button>`).join('')}</div>`;
+  }
+});
+
+// 바로가기 버튼
+const JUMP = {lecture: [250, 210], booth: [690, 210], bti: [1080, 210], lounge: [440, 470], board: [1080, 470]};
+$('zones').innerHTML = [['lecture', '🎓', '강의실'], ['booth', '📈', '차트'], ['bti', '🧪', 'BTI'], ['lounge', '☕', '라운지'], ['board', '📋', '게시판']]
+  .map(([id, e, n]) => `<button data-j="${id}">${e}<span> ${n}</span></button>`).join('');
+$('zones').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; const [x, y] = JUMP[b.dataset.j]; me.x = x; me.y = y; target = null; net && net.move(); };
+
+/* ---------- 입력 ---------- */
+addEventListener('keydown', e => { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; keys.add(e.key.toLowerCase()); if (e.key === 'Enter') $('msg').focus(); });
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+const cv = $('cv'), ctx = cv.getContext('2d');
+let cam = {x: 0, y: 0, z: 1};
+cv.addEventListener('pointerdown', e => {
+  if (!me.name) return;
+  const wx = e.clientX / cam.z + cam.x, wy = e.clientY / cam.z + cam.y;
+  target = {x: wx, y: wy};
+});
+
+/* ---------- 움직임 ---------- */
+const SPEED = 220; // 초당 픽셀
+let lastSent = 0, lastMovedAt = 0;
+function step(dt){
+  let dx = 0, dy = 0;
+  if (keys.has('arrowleft') || keys.has('a')) dx--; if (keys.has('arrowright') || keys.has('d')) dx++;
+  if (keys.has('arrowup') || keys.has('w')) dy--; if (keys.has('arrowdown') || keys.has('s')) dy++;
+  if (dx || dy) target = null;
+  else if (target) { dx = target.x - me.x; dy = target.y - me.y; if (Math.hypot(dx, dy) < 4) { target = null; dx = dy = 0; } }
+  const len = Math.hypot(dx, dy);
+  if (len) {
+    const s = Math.min(SPEED * dt, target ? Math.hypot(target.x - me.x, target.y - me.y) : Infinity);
+    const mx = dx / len * s, my = dy / len * s;
+    let moved = false;
+    if (!blocked(me.x + mx, me.y)) { me.x += mx; moved = true; }
+    if (!blocked(me.x, me.y + my)) { me.y += my; moved = true; }
+    if (!moved) target = null;
+    lastMovedAt = performance.now();
+  }
+  const now = performance.now();
+  if (net && now - lastSent > 100 && now - lastMovedAt < 150) { net.move(); lastSent = now; }
+  // 구역·테이블 바뀜
+  const z = zoneAt(me.x, me.y), t = z && z.id === 'lounge' ? tableAt(me.x, me.y) : null;
+  if (t !== table) {
+    table = t;
+    $('scope').innerHTML = table ? `🔒 <b>${esc(table.name)}</b> 대화 중 (이 테이블 사람만 보여요)` : '';
+    if (table) sys(`${table.name}에 앉았어요`);
+    if (sheetZone === 'lounge' && !$('sheet').classList.contains('hidden')) $('sheetBody').innerHTML = sheetHTML('lounge');
+  }
+  if (z !== zone) {
+    zone = z;
+    if (z && z.id !== 'gate') openSheet(z.id);
+    else { closeSheet(); sheetZone = null; }
+  }
+  // 다른 사람: 부드럽게 따라가기
+  for (const p of peers.values()) { p.x += (p.tx - p.x) * Math.min(1, dt * 10); p.y += (p.ty - p.y) * Math.min(1, dt * 10); }
+}
+
+/* ---------- 그리기 ---------- */
+function resize(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cam.z = Math.max(Math.min(innerWidth / WW, innerHeight / WH), Math.min(1, innerWidth / 640), Math.min(1, (innerHeight - 170) / WH));
+}
+addEventListener('resize', resize); resize();
+const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const font = (w, s) => `${w} ${s}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+function drawWorld(t){
+  // 바닥
+  for (const z of ZONES) {
+    ctx.fillStyle = z.color; ctx.fillRect(z.x, z.y, z.w, z.h);
+    ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
+    for (let gx = z.x; gx < z.x + z.w; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, z.y); ctx.lineTo(gx, z.y + z.h); ctx.stroke(); }
+    for (let gy = z.y; gy < z.y + z.h; gy += 40) { ctx.beginPath(); ctx.moveTo(z.x, gy); ctx.lineTo(z.x + z.w, gy); ctx.stroke(); }
+  }
+  // 강의실: 스크린 + 좌석
+  ctx.fillStyle = '#05070d'; rr(30, 20, 440, 56, 8); ctx.fill();
+  ctx.strokeStyle = CONFIG.LECTURE.youtubeId ? '#ff5c6c' : '#3a352b'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = CONFIG.LECTURE.youtubeId ? '#ff5c6c' : '#a8a091'; ctx.font = font(800, 18); ctx.textAlign = 'center';
+  ctx.fillText(CONFIG.LECTURE.youtubeId ? '● LIVE  ' + CONFIG.LECTURE.title : '📺 강의 스크린', 250, 55);
+  ctx.fillStyle = 'rgba(242,181,68,.12)';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) { rr(60 + c * 50, 120 + r * 50, 34, 24, 6); ctx.fill(); }
+  // 라운지 테이블
+  for (const tb of TABLES) {
+    const on = table === tb;
+    ctx.fillStyle = on ? 'rgba(127,208,255,.12)' : 'rgba(255,255,255,.04)'; ctx.beginPath(); ctx.arc(tb.x, tb.y, TABLE_R, 0, 7); ctx.fill();
+    ctx.strokeStyle = on ? 'rgba(127,208,255,.6)' : 'rgba(255,255,255,.08)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#5a4630'; ctx.beginPath(); ctx.arc(tb.x, tb.y, 26, 0, 7); ctx.fill();
+    ctx.font = `22px ${EMOJI_FONT}`; ctx.fillText('☕', tb.x, tb.y + 8);
+    ctx.fillStyle = on ? '#7fd0ff' : 'rgba(243,239,230,.55)'; ctx.font = font(700, 13); ctx.fillText(tb.name, tb.x, tb.y - 36);
+  }
+  // 소품
+  for (const [e, x, y, s] of PROPS) { ctx.font = `${s}px ${EMOJI_FONT}`; ctx.fillText(e, x, y + s / 3); }
+  // BTI 존: 16유형 미니 갤러리
+  ctx.font = `20px ${EMOJI_FONT}`;
+  Object.values(TYPES).forEach(([e], i) => ctx.fillText(e, 930 + (i % 8) * 42, 160 + Math.floor(i / 8) * 40));
+  // 벽
+  ctx.fillStyle = '#3a352b'; for (const [x, y, w, h] of WALLS) ctx.fillRect(x, y, w, h);
+  // 구역 이름
+  ctx.font = font(800, 16); ctx.textAlign = 'left';
+  for (const z of ZONES) { ctx.fillStyle = 'rgba(242,181,68,.85)'; ctx.fillText(z.name, z.x + 16, z.y + (z.id === 'lecture' ? 104 : 30)); }
+  // 안내봇 말풍선
+  bubble(640, 660 - 34, '어서 오세요! 위로 올라가 보세요 ⬆️', 'rgba(242,181,68,.95)', '#1a1306', t);
+  ctx.textAlign = 'center';
+  // 클릭 목적지 표시
+  if (target) { ctx.strokeStyle = 'rgba(242,181,68,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(target.x, target.y, 10 + Math.sin(t / 150) * 2, 0, 7); ctx.stroke(); }
+}
+function bubble(x, y, text, bg = '#fff', fg = '#111'){
+  ctx.font = font(700, 14); ctx.textAlign = 'center';
+  const lines = []; let cur = '';
+  for (const ch of text) { if (ctx.measureText(cur + ch).width > 180) { lines.push(cur); cur = ch; } else cur += ch; }
+  lines.push(cur); const ls = lines.slice(0, 3);
+  const w = Math.max(...ls.map(l => ctx.measureText(l).width)) + 20, h = ls.length * 18 + 12;
+  ctx.fillStyle = bg; rr(x - w / 2, y - h, w, h, 10); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x, y + 7); ctx.lineTo(x + 6, y); ctx.fill();
+  ctx.fillStyle = fg; ls.forEach((l, i) => ctx.fillText(l, x, y - h + 21 + i * 18));
+}
+function drawPerson(p, isMe, t){
+  const moving = isMe ? performance.now() - lastMovedAt < 120 : Math.hypot(p.tx - p.x, p.ty - p.y) > 1;
+  const bob = moving ? Math.abs(Math.sin(t / 90)) * 4 : 0;
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + R - 2, R * .8, 5, 0, 0, 7); ctx.fill();
+  if (isMe) { ctx.strokeStyle = 'rgba(242,181,68,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y + R - 2, R + 2, 7, 0, 0, 7); ctx.stroke(); }
+  ctx.textAlign = 'center'; ctx.font = `34px ${EMOJI_FONT}`; ctx.fillText(avEmoji(p.av), p.x, p.y + 10 - bob);
+  ctx.font = font(700, 12); const nw = ctx.measureText(p.name || '').width + 12;
+  ctx.fillStyle = isMe ? 'rgba(242,181,68,.92)' : 'rgba(14,13,11,.8)'; rr(p.x - nw / 2, p.y + R + 2, nw, 18, 9); ctx.fill();
+  ctx.fillStyle = isMe ? '#1a1306' : '#f3efe6'; ctx.fillText(p.name || '', p.x, p.y + R + 15);
+  const now = Date.now();
+  if (p.emote && now < p.emoteUntil) { const k = 1 - (p.emoteUntil - now) / 1600; ctx.globalAlpha = 1 - k; ctx.font = `28px ${EMOJI_FONT}`; ctx.fillText(p.emote, p.x + 20, p.y - 24 - k * 30); ctx.globalAlpha = 1; }
+  if (p.bubble && now < p.bubbleUntil) bubble(p.x, p.y - 26 - bob, p.bubble);
+}
+let last = performance.now();
+function frame(t){
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  if (me.name) step(dt);
+  const vw = innerWidth / cam.z, vh = innerHeight / cam.z;
+  cam.x = vw >= WW ? (WW - vw) / 2 : Math.max(0, Math.min(WW - vw, me.x - vw / 2));
+  const offY = innerWidth <= 700 && document.body.classList.contains('sheet-open') ? vh * .22 : 0; // 휴대폰: 안내창에 가리지 않게 캐릭터를 위쪽에
+  cam.y = vh >= WH ? (WH - vh) / 2 : Math.max(0, Math.min(WH - vh, me.y - vh / 2 + offY));
+  ctx.fillStyle = '#0e0d0b'; ctx.fillRect(0, 0, innerWidth, innerHeight);
+  ctx.save(); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+  drawWorld(t);
+  const all = [...peers.values()].map(p => [p, false]); if (me.name) all.push([me, true]);
+  all.sort((a, b) => a[0].y - b[0].y).forEach(([p, m]) => drawPerson(p, m, t));
+  ctx.restore();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__lounge = {me, peers, CONFIG, tick: (n = 1) => { for (let i = 0; i < n; i++) step(1 / 30); }}; // 테스트용
+</script>
+</body>
+</html>
