@@ -104,6 +104,13 @@
   .items li.own button{border-color:var(--up);color:var(--up)}
   #bag details{margin-top:12px;font-size:13px;color:var(--muted)}
   #bag summary{cursor:pointer;margin-bottom:8px}
+  #mapBtn{background:rgba(14,13,11,.82);border:1px solid #c79bff;border-radius:999px;color:#d9bcff;font:inherit;font-size:13px;padding:6px 10px;cursor:pointer}
+  .spacelist{display:grid;gap:8px;margin-top:10px}
+  .spacelist button{display:flex;gap:10px;align-items:center;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--text);font:inherit;padding:10px 12px;cursor:pointer}
+  .spacelist button[disabled]{opacity:.55;cursor:default}
+  .spacelist b{display:block;font-size:15px} .spacelist small{color:var(--muted);font-size:12px} .spacelist .e{font-size:26px}
+  #warp{position:fixed;inset:0;z-index:50;background:#0b0d14;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .35s}
+  #warp.on{opacity:1;pointer-events:auto}
   #admBtn{background:rgba(14,13,11,.82);border:1px solid #7fd0ff;border-radius:999px;color:#7fd0ff;font:inherit;font-size:13px;padding:6px 10px;cursor:pointer}
   #admin,#bag{position:fixed;z-index:8;left:12px;top:calc(56px + env(safe-area-inset-top));width:360px;max-height:calc(100% - 80px);overflow:auto;background:rgba(18,22,28,.97);border:1px solid #7fd0ff;border-radius:16px;padding:16px}
   #admin h2,#bag h2{font-size:18px;margin-bottom:8px;padding-right:28px;color:#7fd0ff}
@@ -136,7 +143,8 @@
     #sheet{max-height:40%}
     body.sheet-open #log{max-height:42px}
     #admin,#bag{left:8px;right:8px;width:auto;max-height:calc(100% - 140px)}
-    #admBtn span,#bagBtn span{display:none}
+    #admBtn span,#bagBtn span,#mapBtn span{display:none}
+    #top > div:last-child{overflow-x:auto;max-width:calc(100vw - 96px);scrollbar-width:none;flex-shrink:1} #top > div:last-child::-webkit-scrollbar{display:none} #top button{flex-shrink:0}
     #top .chip .brand{display:none}
     #notice{font-size:14px}
   }
@@ -165,7 +173,7 @@
 <!-- 상단 -->
 <div id="top" class="hidden">
   <div class="chip"><span class="brand">EX차트 <b>라운지</b> · </span><span class="ppl">👥 </span><span id="count">1</span>명</div>
-  <div style="display:flex;gap:6px"><button id="bagBtn">👕<span> 옷장</span></button><button id="admBtn" class="hidden">🛠<span> 운영</span></button><div id="zones"></div></div>
+  <div style="display:flex;gap:6px"><button id="bagBtn">👕<span> 옷장</span></button><button id="admBtn" class="hidden">🛠<span> 운영</span></button><button id="mapBtn">🗺️<span> 공간 이동</span></button><div id="zones"></div></div>
 </div>
 <!-- 공지 -->
 <div id="notice" class="hidden" role="status"><span>📢 <span id="noticeText"></span></span><button id="noticeX" aria-label="공지 닫기">✕</button></div>
@@ -187,6 +195,7 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="warp"></div>
 
 <script type="module">
 /* ================= 설정 ================= */
@@ -234,7 +243,21 @@ const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f]/g, '').trim().s
 function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); }
 
 /* ---------- 공간 고르기: ?space=academy → 병아리 아카데미 캠퍼스 (방·공지·강의 스크린·출석이 따로) ---------- */
-const SPACE = new URLSearchParams(location.search).get('space') === 'academy' ? 'academy' : 'jeju';
+const SPACE = (q => ['academy', 'rooftop'].includes(q) ? q : 'jeju')(new URLSearchParams(location.search).get('space'));
+const SPACES = {   // 공간 이동 목록 (포털·🗺️ 버튼)
+  jeju:    {emoji: '🌴', name: '제주 라운지',       desc: '제주 야외 컨벤션 · 메인 스테이지'},
+  academy: {emoji: '🐣', name: '병아리 아카데미',   desc: '대강당 라이브 강의 · 세미나실'},
+  rooftop: {emoji: '🌃', name: '루프탑 라운지',     desc: '야경 네트워킹 · 테이블 토크'}
+};
+if (SPACE === 'rooftop') {
+  CONFIG.ROOM = 'rooftop';
+  document.title = 'EX차트 루프탑 라운지 · 야경 네트워킹';
+  const j = document.querySelector('#join .in');
+  j.querySelector('.chip').innerHTML = '🌃 EX차트 <b>루프탑</b>';
+  j.querySelector('h1').innerHTML = '도시 야경 위에서<br><em>코인 이야기 한 잔</em>';
+  j.querySelector('.sub').textContent = '루프탑 네트워킹 라운지. 같은 성향의 사람들과 테이블에서 이야기하고, 스테이지 스크린으로 강의도 볼 수 있어요. 가입 없이 닉네임만 있으면 돼요.';
+  document.querySelector('#top .brand').innerHTML = '🌃 EX차트 <b>루프탑</b> · ';
+}
 if (SPACE === 'academy') {
   CONFIG.ROOM = 'academy';
   document.title = '병아리 아카데미 · 온라인 캠퍼스';
@@ -277,7 +300,7 @@ let PROPS = [ // [이모지, x, y, 크기]  모두 세워서 그림
 
 // 벽이 없어서 어디로든 걸어갈 수 있음. 맵 끝·바다·대형 스크린만 막힘
 const blocked = (x, y) => x < R || y < SEA + R || x > WW - R || y > WH - R ||
-  inRect(x, y, SCREEN.x - R, SCREEN.y - 40, SCREEN.w + 2 * R, 40 + R) || (SPACE === 'academy' && academyBlocked(x, y));
+  inRect(x, y, SCREEN.x - R, SCREEN.y - 40, SCREEN.w + 2 * R, 40 + R) || (SPACE === 'academy' && academyBlocked(x, y)) || (SPACE === 'rooftop' && rooftopBlocked(x, y));
 function inRect(x, y, rx, ry, rw, rh){ return x >= rx && x <= rx + rw && y >= ry && y <= ry + rh; }
 const zoneAt = (x, y) => ZONES.find(z => inRect(x, y, z.x, z.y, z.w, z.h));
 const tableAt = (x, y) => TABLES.find(t => Math.hypot(t.x - x, t.y - y) < TABLE_R);
@@ -313,6 +336,57 @@ const ACADEMY_JUMP = {lecture: [800, 560], booth: [235, 470], bti: [1365, 950], 
 const academyBlocked = (x, y) => Math.hypot(x - ATR.x, y - ATR.y) < 78 ||
   inRect(x, y, 495 - R, 985 - R, 130 + 2 * R, 34 + 2 * R) || inRect(x, y, 975 - R, 985 - R, 130 + 2 * R, 34 + 2 * R);   // 동상 받침·분수
 if (SPACE === 'academy') ({SEA, SCREEN, ZONES, TABLES, TABLE_R, SPAWN, BOT, PROPS} = ACADEMY_MAP);
+
+/* ---------- 루프탑 라운지 맵 (?space=rooftop) ---------- */
+const FIRE = {x: 800, y: 800};   // 가운데 화로
+const ROOFTOP_MAP = {
+  SEA: 130,   // 뒤쪽 유리 난간 (넘어갈 수 없음)
+  SCREEN: {x: 520, y: 300, w: 560, h: 315, lift: 52},
+  ZONES: [
+    {id: 'lecture', name: '🎤 루프탑 스테이지',   x: 460, y: 130, w: 680, h: 520, color: '', lx: 486, ly: 600},
+    {id: 'booth',   name: '🍹 EX차트 바',        x: 30,   y: 130, w: 410, h: 330, color: ''},
+    {id: 'bti',     name: '🧪 BTI 네온존',       x: 30,   y: 480, w: 410, h: 260, color: ''},
+    {id: 'board',   name: '📋 게시판',           x: 30,   y: 760, w: 410, h: 270, color: ''},
+    {id: 'lounge',  name: '🥂 네트워킹 테이블',  x: 1160, y: 130, w: 410, h: 780, color: '', ly: 140},
+    {id: 'gate',    name: '🛗 엘리베이터 홀',    x: 460,  y: 650, w: 680, h: 400, color: '', ly: 662}
+  ],
+  TABLES: [
+    {id: 'S', name: '단타 테이블', x: 1265, y: 250}, {id: 'L', name: '장투 테이블', x: 1465, y: 250},
+    {id: 'C', name: '차트파 테이블', x: 1265, y: 420}, {id: 'N', name: '뉴스파 테이블', x: 1465, y: 420},
+    {id: 'A', name: '공격파 테이블', x: 1265, y: 590}, {id: 'D', name: '방어파 테이블', x: 1465, y: 590},
+    {id: 'R', name: '원칙파 테이블', x: 1265, y: 760}, {id: 'I', name: '감각파 테이블', x: 1465, y: 760}
+  ],
+  TABLE_R: 70,
+  SPAWN: {x: 800, y: 975},
+  BOT: {x: 690, y: 930},
+  PROPS: [
+    ['🪴', 470, 150, 56], ['🪴', 1130, 150, 56], ['🔭', 1540, 150, 40], ['🔭', 60, 150, 40],
+    ['🔊', 495, 330, 50], ['🔊', 1105, 330, 50], ['🪴', 455, 1030, 40], ['🪴', 1145, 1030, 40],
+    ['🌿', 1560, 950, 34], ['🌿', 1200, 950, 34], ['🗓️', 110, 1000, 30], ['💬', 360, 1000, 30]
+  ]
+};
+const ROOFTOP_JUMP = {lecture: [800, 600], booth: [235, 420], bti: [235, 700], lounge: [1365, 505], board: [235, 960]};
+const rooftopBlocked = (x, y) => Math.hypot(x - FIRE.x, y - FIRE.y) < 48 ||
+  inRect(x, y, 55 - R, 240 - R, 360 + 2 * R, 40 + R);   // 화로·바 카운터
+if (SPACE === 'rooftop') ({SEA, SCREEN, ZONES, TABLES, TABLE_R, SPAWN, BOT, PROPS} = ROOFTOP_MAP);
+
+/* ---------- 다른 공간으로 가는 포털 ---------- */
+const PORTALS = {
+  jeju:    [{to: 'academy', x: 560, y: 960}, {to: 'rooftop', x: 1040, y: 960}],
+  academy: [{to: 'jeju', x: 560, y: 905}, {to: 'rooftop', x: 1040, y: 905}],
+  rooftop: [{to: 'jeju', x: 575, y: 960}, {to: 'academy', x: 1025, y: 960}]
+}[SPACE];
+const PORTAL_R = 34;
+const portalAt = (x, y) => PORTALS.find(p => Math.hypot(p.x - x, p.y - y) < PORTAL_R);
+function goSpace(to){
+  if (to === SPACE || !SPACES[to]) return;
+  const w = $('warp'); w.textContent = `${SPACES[to].emoji} ${SPACES[to].name}로 이동 중…`; w.classList.add('on');
+  try { sessionStorage.setItem('lounge_go', String(Date.now())); } catch {}
+  try { net && net.leave && net.leave(); } catch {}
+  const q = new URLSearchParams(location.search); q.delete('space'); if (to !== 'jeju') q.set('space', to);
+  const qs = q.toString().replace(/=(&|$)/g, '$1');   // ?admin 처럼 값 없는 건 그대로
+  setTimeout(() => location.href = location.pathname + (qs ? '?' + qs : '') + location.hash, 380);
+}
 
 /* ---------- 상태 ---------- */
 const me = {id: (crypto.randomUUID ? crypto.randomUUID() : String(Math.random())).slice(0, 12), name: '', av: 'BASIC', x: SPAWN.x + (Math.random() * 120 - 60), y: SPAWN.y, bubble: '', bubbleUntil: 0, emote: '', emoteUntil: 0};
@@ -439,6 +513,12 @@ $('enter').onclick = async () => {
   if (LS.notice) { sys('📢 공지: ' + LS.notice.text); $('notice').classList.toggle('hidden', sessionStorage.getItem('lounge_notice_x') === String(LS.notice.at)); }
 };
 $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') $('enter').click(); });
+// 포털·🗺️로 넘어왔으면 입장 화면 없이 같은 닉네임·캐릭터로 바로 들어감
+{ const go = +sessionStorage.getItem('lounge_go') || 0; sessionStorage.removeItem('lounge_go');
+  if (Date.now() - go < 30000 && $('nick').value && !kickedId) {
+    const w = $('warp'); w.textContent = `${SPACES[SPACE].emoji} ${SPACES[SPACE].name}`; w.classList.add('on');
+    setTimeout(() => { $('enter').click(); setTimeout(() => w.classList.remove('on'), 250); }, 0);
+  } }
 
 
 /* ---------- 네트워크: 혼자 테스트 모드 (BroadcastChannel) ---------- */
@@ -805,7 +885,7 @@ function fmt(s){ const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate(
 function sheetHTML(id){
   const L = CONFIG.LECTURE;
   switch (id) {
-    case 'lecture': return `<h2>${SPACE === 'academy' ? '🎓 대강당' : '🎓 강의실'}</h2><p>${esc(L.title)}</p>
+    case 'lecture': return `<h2>${{academy: '🎓 대강당', rooftop: '🎤 루프탑 스테이지'}[SPACE] || '🎓 강의실'}</h2><p>${esc(L.title)}</p>
       ${L.youtubeId ? `<div class="novideo">🔴 가운데 <b>대형 스크린</b>에서 방송 중이에요.<br>소리는 영상의 🔇 버튼을 눌러 켜 주세요.</div><button class="btn btn-primary" data-bigfull="1" style="margin-bottom:8px">📺 크게 보기</button>`
         : `<div class="novideo">📺 지금은 방송 준비 중이에요.<br>강의 시간이 되면 가운데 대형 스크린에서 바로 볼 수 있어요.</div>`}
       <div class="stack">${L.zoomUrl ? `<a class="btn btn-primary" href="${esc(L.zoomUrl)}" target="_blank" rel="noopener">💻 ZOOM으로 참여하기</a>`
@@ -824,6 +904,7 @@ function sheetHTML(id){
     }
     case 'lounge': return table
       ? `<h2>☕ ${esc(table.name)}</h2><p>테이블에 앉았어요. 지금 쓰는 채팅은 <b style="color:#7fd0ff">이 테이블 사람들에게만</b> 보여요. 테이블을 벗어나면 다시 전체 채팅이에요.</p>`
+      : SPACE === 'rooftop' ? `<h2>🥂 네트워킹 테이블</h2><p>야경을 보며 테이블 근처로 가면 그 테이블 사람들끼리만 대화할 수 있어요. 내 코인 BTI 글자(S·L·C·N·A·D·R·I)와 같은 테이블에서 비슷한 투자 성향의 사람을 만나 보세요.</p>`
       : SPACE === 'academy' ? `<h2>💬 세미나실</h2><p>세미나 테이블 근처로 가면 그 테이블 사람들끼리만 대화할 수 있어요. 강의 끝나고 궁금한 점을 같이 이야기해 보세요. 내 코인 BTI 글자(S·L·C·N·A·D·R·I)와 같은 테이블을 찾아보세요.</p>`
       : `<h2>☕ 라운지</h2><p>테이블 근처로 가면 그 테이블 사람들끼리만 대화할 수 있어요. 내 코인 BTI 글자(S·L·C·N·A·D·R·I)와 같은 테이블을 찾아보세요.</p>`;
     case 'board': {
@@ -833,8 +914,15 @@ function sheetHTML(id){
       <div class="stack"><a class="btn btn-primary" href="${esc(CONFIG.BOOTH_URL)}" target="_blank" rel="noopener">무료 교육 신청하기</a>
       <a class="btn btn-ghost" href="${esc(CONFIG.KAKAO_URL)}" target="_blank" rel="noopener">💬 오픈채팅방 입장하기</a></div>`;
     }
-    default: if (SPACE === 'academy') return `<h2>🐣 중앙 광장</h2><p>🐥 안내 병아리: 병아리 아카데미에 오신 걸 환영해요! 위쪽 대강당에서 라이브 강의를 들을 수 있어요. 왼쪽은 전시관·안내 데스크, 오른쪽은 세미나실·코인 BTI 체험관이에요. 위 버튼으로 바로 갈 수도 있어요.</p>`;
-      return `<h2>🚪 입구</h2><p>🤖 안내봇: 제주 야외 컨벤션에 오신 걸 환영해요! 가운데 대형 스크린이 메인 스테이지(강의)예요. 왼쪽은 차트 부스·코인 BTI·게시판, 오른쪽은 라운지예요. 위 버튼으로 바로 갈 수도 있어요.</p>`;
+    case 'spaces': return `<h2>🗺️ 공간 이동</h2><p>다른 공간으로 가도 닉네임·캐릭터는 그대로예요. 공간마다 사람·채팅·강의 스크린이 따로예요.</p>
+      <div class="spacelist">${Object.entries(SPACES).map(([k, v]) => `<button data-go="${k}" ${k === SPACE ? 'disabled' : ''}><span class="e">${v.emoji}</span><span><b>${esc(v.name)}${k === SPACE ? ' · 지금 여기' : ''}</b><small>${esc(v.desc)}</small></span></button>`).join('')}</div>`;
+    default:
+      if (String(id).startsWith('warp:')) { const v = SPACES[id.slice(5)];
+        return `<h2>${v.emoji} ${esc(v.name)} 포털</h2><p>${esc(v.desc)}<br>닉네임과 캐릭터는 그대로 가지고 이동해요.</p>
+        <div class="stack"><button class="btn btn-primary" data-go="${id.slice(5)}">${v.emoji} ${esc(v.name)}로 이동하기</button></div>`; }
+      if (SPACE === 'rooftop') return `<h2>🛗 엘리베이터 홀</h2><p>🦉 안내 부엉이: 루프탑 라운지에 오신 걸 환영해요! 위쪽은 스테이지(강의 스크린), 왼쪽은 EX차트 바·BTI 네온존·게시판, 오른쪽은 네트워킹 테이블이에요. 아래 양쪽 포털로 다른 공간에 갈 수 있어요.</p>`;
+      if (SPACE === 'academy') return `<h2>🐣 중앙 광장</h2><p>🐥 안내 병아리: 병아리 아카데미에 오신 걸 환영해요! 위쪽 대강당에서 라이브 강의를 들을 수 있어요. 왼쪽은 전시관·안내 데스크, 오른쪽은 세미나실·코인 BTI 체험관이에요. 위 버튼으로 바로 갈 수도 있어요.</p>`;
+      return `<h2>🚪 입구</h2><p>🤖 안내봇: 제주 야외 컨벤션에 오신 걸 환영해요! 가운데 대형 스크린이 메인 스테이지(강의)예요. 왼쪽은 차트 부스·코인 BTI·게시판, 오른쪽은 라운지예요. 입구 양쪽 포털로 병아리 아카데미·루프탑 라운지에 갈 수 있어요.</p>`;
   }
 }
 function openSheet(id){
@@ -883,15 +971,17 @@ $('sheetBody').addEventListener('submit', async e => {
 });
 $('sheetBody').addEventListener('click', e => {
   if (e.target.closest('[data-bigfull]')) { bigFull(true); return; }
+  if (e.target.closest('[data-go]')) { goSpace(e.target.closest('[data-go]').dataset.go); return; }
   if (e.target.closest('[data-attend]')) { e.target.closest('[data-attend]').classList.add('hidden'); $('attendForm').classList.remove('hidden'); $('attendForm').elements.name.focus(); return; }
   if (e.target.closest('[data-badgetoggle]')) { localStorage.setItem('lounge_badge', me.av !== 'BASIC' ? 'off' : 'on'); me.av = badgeCode(); lookChanged(); openSheet('bti'); }
   if (e.target.closest('[data-closet]')) { $('bagBtn').click(); }
 });
 
 // 바로가기 버튼
-const JUMP = SPACE === 'academy' ? ACADEMY_JUMP : {lecture: [800, 600], booth: [235, 380], bti: [235, 690], lounge: [1365, 505], board: [235, 950]};
-$('zones').innerHTML = (SPACE === 'academy' ? [['lecture', '🎓', '대강당'], ['booth', '📈', '전시관'], ['bti', '🧪', 'BTI'], ['lounge', '💬', '세미나'], ['board', '📋', '안내']] : [['lecture', '🎓', '강의실'], ['booth', '📈', '차트'], ['bti', '🧪', 'BTI'], ['lounge', '☕', '라운지'], ['board', '📋', '게시판']])
+const JUMP = SPACE === 'academy' ? ACADEMY_JUMP : SPACE === 'rooftop' ? ROOFTOP_JUMP : {lecture: [800, 600], booth: [235, 380], bti: [235, 690], lounge: [1365, 505], board: [235, 950]};
+$('zones').innerHTML = (SPACE === 'rooftop' ? [['lecture', '🎤', '스테이지'], ['booth', '🍹', '바'], ['bti', '🧪', 'BTI'], ['lounge', '🥂', '테이블'], ['board', '📋', '게시판']] : SPACE === 'academy' ? [['lecture', '🎓', '대강당'], ['booth', '📈', '전시관'], ['bti', '🧪', 'BTI'], ['lounge', '💬', '세미나'], ['board', '📋', '안내']] : [['lecture', '🎓', '강의실'], ['booth', '📈', '차트'], ['bti', '🧪', 'BTI'], ['lounge', '☕', '라운지'], ['board', '📋', '게시판']])
   .map(([id, e, n]) => `<button data-j="${id}">${e}<span> ${n}</span></button>`).join('');
+$('mapBtn').onclick = () => { if (sheetZone === 'spaces' && !$('sheet').classList.contains('hidden')) { closeSheet(); sheetZone = null; } else openSheet('spaces'); };
 $('zones').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; const [x, y] = JUMP[b.dataset.j]; me.x = x; me.y = y; target = null; net && net.move(); };
 
 /* ---------- 입력 ---------- */
@@ -906,7 +996,7 @@ cv.addEventListener('pointerdown', e => {
 
 /* ---------- 움직임 ---------- */
 const SPEED = 220; // 초당 픽셀
-let lastSent = 0, lastMovedAt = 0;
+let lastSent = 0, lastMovedAt = 0; let onPortal = null;
 function step(dt){
   let dx = 0, dy = 0;
   if (keys.has('arrowleft') || keys.has('a')) dx--; if (keys.has('arrowright') || keys.has('d')) dx++;
@@ -939,6 +1029,11 @@ function step(dt){
     if (z && z.id !== 'gate') openSheet(z.id);
     else { closeSheet(); sheetZone = null; }
   }
+  // 포털 위에 서면 이동 안내
+  const pt = portalAt(me.x, me.y);
+  if (pt !== onPortal) { onPortal = pt;
+    if (pt) openSheet('warp:' + pt.to);
+    else if (String(sheetZone).startsWith('warp:')) { closeSheet(); sheetZone = null; } }
   // 다른 사람: 부드럽게 따라가기
   for (const p of peers.values()) { p.x += (p.tx - p.x) * Math.min(1, dt * 10); p.y += (p.ty - p.y) * Math.min(1, dt * 10); }
 }
@@ -992,10 +1087,29 @@ if (SPACE === 'academy') (function(){   // 아카데미: 맑은 하늘 + 먼 숲
   c.lineTo(1600, 420); c.lineTo(0, 420); c.fill();
   c.fillStyle = '#e9e4dc'; c.fillRect(0, 344, 1600, 76);
 })();
+if (SPACE === 'rooftop') (function(){   // 루프탑: 밤하늘 + 도시 야경
+  const c = SKYFB.getContext('2d');
+  const g = c.createLinearGradient(0, 0, 0, 344); g.addColorStop(0, '#070a1f'); g.addColorStop(.6, '#1d1b46'); g.addColorStop(1, '#53406e');
+  c.fillStyle = g; c.fillRect(0, 0, 1600, 420);
+  let sd = 3; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(255,255,255,${.3 + rn() * .6})`; c.fillRect(rn() * 1600, rn() * 220, 1.6, 1.6); }
+  c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(1240, 80, 30, 0, 7); c.fill(); c.fillStyle = '#1a1a42'; c.beginPath(); c.arc(1254, 72, 27, 0, 7); c.fill();
+  const city = (base, hMin, hMax, col, win, seed) => { sd = seed;
+    for (let x = -20; x < 1620;) { const w = 30 + rn() * 60, h = hMin + rn() * (hMax - hMin);
+      c.fillStyle = col; c.fillRect(x, base - h, w, h + 80);
+      if (rn() < .2) { c.fillRect(x + w / 2 - 1.5, base - h - 26, 3, 26); c.fillStyle = '#ff4d5e'; c.fillRect(x + w / 2 - 2, base - h - 28, 4, 4); }
+      c.fillStyle = win; for (let yy = base - h + 8; yy < base - 4; yy += 11) for (let xx = x + 5; xx < x + w - 6; xx += 9) if (rn() < .38) c.fillRect(xx, yy, 4, 5);
+      x += w + 2; } };
+  city(344, 40, 150, '#20213d', 'rgba(255,214,130,.55)', 11);
+  city(344, 20, 90, '#141529', 'rgba(255,226,160,.8)', 29);
+  const glow = c.createLinearGradient(0, 300, 0, 344); glow.addColorStop(0, 'rgba(255,140,90,0)'); glow.addColorStop(1, 'rgba(255,140,90,.18)');
+  c.fillStyle = glow; c.fillRect(0, 300, 1600, 44);
+  c.fillStyle = '#16172a'; c.fillRect(0, 344, 1600, 76);
+})();
 const SKYFB_HZ = 344 / 420;
 
 const BG = document.createElement('canvas'), BGS = 2; BG.width = WW * BGS; BG.height = WH * BGS;
-function paintGarden(){ SPACE === 'academy' ? paintAcademy() : paintJeju(); }
+function paintGarden(){ SPACE === 'academy' ? paintAcademy() : SPACE === 'rooftop' ? paintRooftop() : paintJeju(); }
 function paintJeju(){
   const c = BG.getContext('2d'); c.setTransform(BGS, 0, 0, BGS, 0, 0);
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -1153,6 +1267,63 @@ function paintAcademy(){
   // 입장 패드 (빛나는 원)
   for (const [x, y] of [[235, 560], [1365, 780], [235, 600], [1365, 160]].slice(0, 2)) { const pg = c.createRadialGradient(x, y, 2, x, y, 26); pg.addColorStop(0, 'rgba(140,200,255,.9)'); pg.addColorStop(1, 'rgba(140,200,255,0)'); c.fillStyle = pg; dot(x, y, 26); }
 }
+function paintRooftop(){
+  const c = BG.getContext('2d'); c.setTransform(BGS, 0, 0, BGS, 0, 0);
+  let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const dot = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };
+  const glow = (x, y, r, col) => { const g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, `rgba(${col},.42)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; dot(x, y, r); };
+  // 바닥: 짙은 콘크리트 타일
+  c.fillStyle = '#34313c'; c.fillRect(0, 0, WW, WH);
+  c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1;
+  for (let x = 0; x <= WW; x += 50) { c.beginPath(); c.moveTo(x, SEA); c.lineTo(x, WH); c.stroke(); }
+  for (let y = SEA; y <= WH; y += 50) { c.beginPath(); c.moveTo(0, y); c.lineTo(WW, y); c.stroke(); }
+  // 뒤쪽 유리 난간
+  c.fillStyle = '#1b1d30'; c.fillRect(0, 0, WW, SEA);
+  c.fillStyle = 'rgba(150,190,255,.25)'; c.fillRect(0, SEA - 18, WW, 14);
+  c.fillStyle = '#c9d6ff'; c.fillRect(0, SEA - 5, WW, 4);
+  for (let x = 20; x < WW; x += 80) { c.fillStyle = '#8c96b8'; c.fillRect(x, SEA - 20, 4, 18); }
+  // 나무 데크 (스테이지 앞·가운데·테이블 구역)
+  const deck = (x, y, w, h, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, 18); c.fill();
+    c.save(); c.clip(); c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1.5; for (let yy = y + 14; yy < y + h; yy += 14) { c.beginPath(); c.moveTo(x, yy); c.lineTo(x + w, yy); c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < w * h / 900; i++) c.fillRect(x + rnd() * w, y + rnd() * h, 18 + rnd() * 30, 2); c.restore(); };
+  deck(470, 140, 660, 500, '#6b4b36');
+  deck(1170, 140, 390, 760, '#5d4433');
+  deck(560, 700, 480, 230, '#6b4b36');
+  // 스테이지 단
+  c.fillStyle = '#26232e'; c.beginPath(); c.roundRect(500, 160, 600, 160, 16); c.fill();
+  c.fillStyle = '#ffd36b'; for (let x = 512; x < 1100; x += 22) dot(x, 318, 2.5);
+  // 객석: 낮은 쿠션
+  const cushion = ['#e05d7b', '#f2b544', '#5fb3d3', '#9b7be0'];
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { if (i === 4) continue; const x = 560 + i * 60, y = 400 + r * 55;
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x + 2, y + 4, 20, 13, 0, 0, 7); c.fill();
+    c.fillStyle = cushion[(i + r) % 4]; c.beginPath(); c.ellipse(x, y, 19, 13, 0, 0, 7); c.fill(); }
+  // 가운데 통로 · 길
+  c.fillStyle = 'rgba(255,220,160,.12)'; c.fillRect(770, 320, 60, 730); c.fillRect(440, 610, 720, 40);
+  // EX차트 바 바닥
+  c.fillStyle = '#2a2630'; c.beginPath(); c.roundRect(50, 150, 370, 290, 20); c.fill();
+  c.strokeStyle = 'rgba(242,181,68,.7)'; c.lineWidth = 3; c.stroke();
+  for (let i = 0; i < 5; i++) { const x = 105 + i * 60; c.fillStyle = '#1a1820'; dot(x, 320, 13); c.fillStyle = '#f2b544'; dot(x, 320, 9); }   // 바 의자
+  // BTI 네온 바닥
+  c.fillStyle = '#1c1830'; c.beginPath(); c.roundRect(50, 495, 370, 230, 20); c.fill();
+  c.strokeStyle = 'rgba(190,120,255,.55)'; c.lineWidth = 1.5;
+  for (let x = 70; x < 410; x += 34) { c.beginPath(); c.moveTo(x, 505); c.lineTo(x, 715); c.stroke(); }
+  for (let y = 515; y < 715; y += 34) { c.beginPath(); c.moveTo(60, y); c.lineTo(410, y); c.stroke(); }
+  c.textAlign = 'center'; c.font = `18px ${EMOJI_FONT}`; Object.values(TYPES).forEach(([e], i) => c.fillText(e, 95 + (i % 8) * 40, 690 + Math.floor(i / 8) * 22 - 10));
+  // 게시판 바닥
+  c.fillStyle = 'rgba(120,160,255,.1)'; c.beginPath(); c.roundRect(50, 780, 370, 240, 20); c.fill();
+  // 네트워킹 테이블 (위에서 본 원탁 + 의자)
+  for (const tb of TABLES) { glow(tb.x, tb.y, 80, '255,190,110');
+    c.fillStyle = '#20202a'; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + .6; dot(tb.x + Math.cos(a) * 44, tb.y + Math.sin(a) * 32, 10); } }
+  // 화로 주변 원형 데크
+  c.fillStyle = '#4b3a30'; c.beginPath(); c.ellipse(FIRE.x, FIRE.y, 120, 88, 0, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,170,90,.5)'; c.lineWidth = 3; c.stroke();
+  glow(FIRE.x, FIRE.y, 150, '255,150,70');
+  // 따뜻한 조명 웅덩이
+  for (const [x, y] of [[470, 650], [1130, 650], [240, 470], [240, 750], [800, 660], [600, 1000], [1000, 1000], [1365, 900]]) glow(x, y, 90, '255,210,140');
+  // 바깥쪽 화단
+  c.fillStyle = '#2f4a2c'; c.fillRect(0, SEA, 22, WH - SEA); c.fillRect(WW - 22, SEA, 22, WH - SEA);
+  c.fillStyle = '#4f7a42'; for (let y = SEA + 10; y < WH; y += 22) { dot(11, y, 9); dot(WW - 11, y, 9); }
+}
 paintGarden();
 if (document.fonts) document.fonts.ready.then(paintGarden);
 
@@ -1225,7 +1396,73 @@ function academyStanding(){
   bb(BOT.x, BOT.y, c => { c.fillStyle = 'rgba(40,40,40,.2)'; c.beginPath(); c.ellipse(0, 0, 14, 4, 0, 0, 7); c.fill(); c.font = `40px ${EMOJI_FONT}`; c.textAlign = 'center'; c.fillText('🐥', 0, -4);
     bubble(0, -50, CONFIG.LECTURE.youtubeId ? '지금 대강당에서 라이브 강의 중이에요 ⬆️' : '병아리 아카데미에 오신 걸 환영해요! 위쪽이 대강당이에요 ⬆️', 'rgba(255,214,90,.97)', '#1a1306'); });
 }
-if (SPACE === 'academy') academyStanding(); else {
+function rooftopStanding(){
+  // 줄 조명: 같은 줄(y)의 기둥끼리 전구 줄을 늘어뜨림
+  const lightRow = (y, xs, h) => xs.forEach((x, i) => bb(x, y, (c, t) => {
+    c.fillStyle = '#2a2a33'; c.fillRect(-3, -h, 6, h);
+    const nx = xs[i + 1]; if (nx === undefined) return; const dx = nx - x;
+    c.strokeStyle = 'rgba(40,40,50,.9)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -h); c.quadraticCurveTo(dx / 2, -h + 46, dx, -h); c.stroke();
+    for (let k = 1; k < 10; k++) { const u = k / 10, bx = dx * u, by = -h + 2 * (1 - u) * u * 46 + 4;
+      c.fillStyle = `rgba(255,${214 + (k % 2) * 20},140,${.75 + .25 * Math.sin(t / 400 + k + x)})`; c.beginPath(); c.arc(bx, by, 4, 0, 7); c.fill(); }
+  }));
+  lightRow(150, [40, 260, 480, 1120, 1340, 1560], 150);
+  lightRow(655, [470, 640, 800, 960, 1130], 130);
+  // 스테이지 네온 간판
+  bb(800, 170, c => { c.font = font(900, 30); c.textAlign = 'center'; c.shadowColor = '#ff5cc8'; c.shadowBlur = 18; c.fillStyle = '#ffd6f4'; c.fillText('EX CHART ROOFTOP', 0, -440); c.shadowBlur = 0; });
+  // EX차트 바: 카운터 + 술병 선반 + 네온
+  bb(235, 270, c => { shadow(c, 170);
+    c.fillStyle = '#3a2a22'; c.fillRect(-180, -150, 360, 90); c.fillStyle = '#4a3528'; c.fillRect(-180, -66, 360, 6);
+    const cols = ['#f2b544', '#5fd0a0', '#ff8fab', '#7fd0ff', '#c79bff'];
+    for (let i = 0; i < 16; i++) { c.fillStyle = cols[i % 5]; c.fillRect(-160 + i * 20, -140 + (i % 2) * 6, 9, 26 - (i % 2) * 6); }
+    for (let i = 0; i < 16; i++) { c.fillStyle = cols[(i + 2) % 5]; c.fillRect(-160 + i * 20, -100 + (i % 3) * 4, 9, 26 - (i % 3) * 4); }
+    c.fillStyle = '#1e1820'; c.beginPath(); c.roundRect(-160, -40, 320, 40, 6); c.fill(); c.fillStyle = '#f2b544'; c.fillRect(-160, -40, 320, 5);
+    c.font = font(900, 22); c.textAlign = 'center'; c.shadowColor = '#f2b544'; c.shadowBlur = 14; c.fillStyle = '#ffe7a8'; c.fillText('🍹 EX CHART BAR', 0, -166); c.shadowBlur = 0;
+    c.font = `22px ${EMOJI_FONT}`; c.fillText('🍸', -90, -42); c.fillText('📈', 0, -42); c.fillText('🥤', 90, -42); });
+  // BTI 네온 키오스크
+  bb(235, 600, (c, t) => { shadow(c, 40);
+    c.fillStyle = '#26203a'; c.beginPath(); c.roundRect(-34, -110, 68, 110, 10); c.fill();
+    c.strokeStyle = `hsl(${(t / 20) % 360},90%,70%)`; c.lineWidth = 4; c.beginPath(); c.arc(0, -150, 34 + Math.sin(t / 300) * 3, 0, 7); c.stroke();
+    c.font = `40px ${EMOJI_FONT}`; c.textAlign = 'center'; c.fillText('🧪', 0, -136);
+    c.fillStyle = '#e8d8ff'; c.font = font(800, 13); c.fillText('COIN BTI', 0, -60); });
+  // 게시판 (네온 액자)
+  bb(235, 905, c => { shadow(c, 90); c.fillStyle = '#20202c'; c.fillRect(-70, -30, 8, 30); c.fillRect(62, -30, 8, 30);
+    c.fillStyle = '#20202c'; c.beginPath(); c.roundRect(-92, -128, 184, 104, 10); c.fill(); c.strokeStyle = '#7fd0ff'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#cfeaff'; c.font = font(800, 15); c.textAlign = 'center'; c.fillText('📋 다음 강의 · 공지', 0, -94);
+    c.fillStyle = 'rgba(160,200,255,.6)'; for (let i = 0; i < 3; i++) c.fillRect(-60, -76 + i * 12, 120 - i * 30, 4); });
+  // 하이 테이블 + 촛불
+  for (const tb of TABLES) bb(tb.x, tb.y, (c, t) => { shadow(c, 34);
+    c.fillStyle = '#3a3a44'; c.fillRect(-3, -62, 6, 62); c.fillRect(-16, -4, 32, 4);
+    c.fillStyle = '#efe6d8'; c.beginPath(); c.ellipse(0, -64, 34, 10, 0, 0, 7); c.fill();
+    c.fillStyle = `rgba(255,190,90,${.5 + .3 * Math.sin(t / 180 + tb.x)})`; c.beginPath(); c.arc(0, -78, 9, 0, 7); c.fill(); c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(0, -78, 3, 0, 7); c.fill(); });
+  // 화로 + 소파
+  bb(FIRE.x, FIRE.y, (c, t) => { shadow(c, 50);
+    c.fillStyle = '#3d3d46'; c.beginPath(); c.roundRect(-46, -30, 92, 30, 8); c.fill(); c.fillStyle = '#2a2a30'; c.fillRect(-46, -34, 92, 6);
+    for (let k = 0; k < 5; k++) { const fx = -24 + k * 12, fh = 26 + 12 * Math.sin(t / 120 + k * 1.7);
+      c.fillStyle = 'rgba(255,120,40,.85)'; c.beginPath(); c.moveTo(fx - 8, -34); c.quadraticCurveTo(fx, -34 - fh * 1.4, fx + 8, -34); c.fill();
+      c.fillStyle = 'rgba(255,220,120,.9)'; c.beginPath(); c.moveTo(fx - 4, -34); c.quadraticCurveTo(fx, -34 - fh * .8, fx + 4, -34); c.fill(); } });
+  const sofa = col => c => { shadow(c, 60); c.fillStyle = col; c.beginPath(); c.roundRect(-60, -44, 120, 26, 10); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.roundRect(-64, -22, 128, 22, 8); c.fill(); c.fillStyle = col; c.beginPath(); c.roundRect(-62, -26, 124, 20, 8); c.fill(); };
+  bb(650, 770, sofa('#8b5a9e')); bb(950, 770, sofa('#3f7fa8'));
+  // 안내 부엉이
+  bb(BOT.x, BOT.y, c => { shadow(c, 14); c.font = `40px ${EMOJI_FONT}`; c.textAlign = 'center'; c.fillText('🦉', 0, -4);
+    bubble(0, -50, CONFIG.LECTURE.youtubeId ? '지금 스테이지 스크린에서 강의 중이에요 ⬆️' : '루프탑에 오신 걸 환영해요! 양쪽 포털로 다른 공간에도 갈 수 있어요', 'rgba(199,155,255,.97)', '#160d24'); });
+}
+// 포털 (모든 공간 공통): 빛나는 문 + 가는 곳 이름표
+const PCOL = {jeju: '90,200,140', academy: '255,200,70', rooftop: '170,120,255'};
+for (const pt of PORTALS) { const col = PCOL[pt.to], v = SPACES[pt.to];
+  bb(pt.x, pt.y, (c, t) => {
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, 0, 50, 12, 0, 0, 7); c.fill();
+    c.fillStyle = '#3a3d4a'; c.fillRect(-52, -132, 12, 132); c.fillRect(40, -132, 12, 132);
+    const g = c.createRadialGradient(0, -66, 4, 0, -66, 60); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.4, `rgba(${col},.85)`); g.addColorStop(1, `rgba(${col},.15)`);
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, -66, 38, 62, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2;
+    for (let k = 0; k < 3; k++) { const a = t / 500 + k * 2.1; c.beginPath(); c.ellipse(0, -66, 30 - k * 8, 52 - k * 14, 0, a, a + 2); c.stroke(); }
+    c.font = font(800, 15); c.textAlign = 'center'; const lab = `${v.emoji} ${v.name}`, w = c.measureText(lab).width + 22;
+    c.fillStyle = '#1b1d2a'; c.beginPath(); c.roundRect(-w / 2, -168, w, 30, 15); c.fill(); c.strokeStyle = `rgb(${col})`; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff'; c.fillText(lab, 0, -147);
+  });
+}
+if (SPACE === 'academy') academyStanding(); else if (SPACE === 'rooftop') rooftopStanding(); else {
 // 감귤나무
 for (let y = 925; y < 1025; y += 50) for (let x = 1200; x < 1580; x += 56) {
   const fr = Array.from({length: 6}, (_, k) => [Math.sin(x * 7 + y + k * 2.1) * 15, -40 + Math.cos(x + y * 3 + k * 1.7) * 13]);
@@ -1314,10 +1551,10 @@ function drawWorld(t){
   ctx.drawImage(sk, (W - dw) / 2 - (V.cx - WW / 2) * .05, V.hy + 4 - dh * hz, dw, dh);
   // 수평선까지 이어지는 바다
   const p0 = P(0, 0), sy0 = p0 ? p0.y : V.hy;
-  const sg = ctx.createLinearGradient(0, V.hy, 0, sy0 + 2); const ac = SPACE === 'academy'; sg.addColorStop(0, ac ? '#ece8e1' : '#a9d9e8'); sg.addColorStop(1, ac ? '#d9d2c7' : '#5fb3d3');
+  const sg = ctx.createLinearGradient(0, V.hy, 0, sy0 + 2); const ac = SPACE === 'academy', rt = SPACE === 'rooftop'; sg.addColorStop(0, rt ? '#1a1b30' : ac ? '#ece8e1' : '#a9d9e8'); sg.addColorStop(1, rt ? '#2a2840' : ac ? '#d9d2c7' : '#5fb3d3');
   ctx.fillStyle = sg; ctx.fillRect(0, V.hy, W, sy0 - V.hy + 2);
   // 바닥: 줄 단위로 원근을 줘서 붙임
-  ctx.fillStyle = ac ? '#ddd6cb' : '#c9ddb2'; ctx.fillRect(0, sy0, W, Hs - sy0);
+  ctx.fillStyle = rt ? '#2b2933' : ac ? '#ddd6cb' : '#c9ddb2'; ctx.fillRect(0, sy0, W, Hs - sy0);
   const step = 2;
   for (let sy = Math.floor(sy0); sy < Hs; sy += step) {
     const sA = (sy - V.hy) / V.H, sB = (sy + step - V.hy) / V.H;
@@ -1328,11 +1565,12 @@ function drawWorld(t){
     ctx.drawImage(BG, xa * BGS, ya * BGS, (xb - xa) * BGS, Math.max(.5, (yb - ya) * BGS), V.W2 + (xa - V.cx) * s, sy, (xb - xa) * s, step + .7);
   }
   // 먼 곳 아지랑이
-  const hg = ctx.createLinearGradient(0, V.hy, 0, V.hy + (Hs - V.hy) * .3); hg.addColorStop(0, 'rgba(236,245,248,.75)'); hg.addColorStop(1, 'rgba(236,245,248,0)');
+  const hg = ctx.createLinearGradient(0, V.hy, 0, V.hy + (Hs - V.hy) * .3); const hz0 = rt ? '70,55,110' : '236,245,248'; hg.addColorStop(0, `rgba(${hz0},${rt ? .55 : .75})`); hg.addColorStop(1, `rgba(${hz0},0)`);
   ctx.fillStyle = hg; ctx.fillRect(0, V.hy, W, (Hs - V.hy) * .3);
   // 바닥 표시: 앉은 테이블, 가려는 곳
   const ring = (x, y, r, fill, stroke, lw) => { const p = P(x, y); if (!p) return; const ry = r * p.s * V.H * p.s / V.f;
     ctx.beginPath(); ctx.ellipse(p.x, p.y, r * p.s, ry, 0, 0, 7); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
+  for (const pt of PORTALS) { const c0 = PCOL[pt.to]; ring(pt.x, pt.y, PORTAL_R + 6 + Math.sin(t / 300) * 3, `rgba(${c0},.28)`, `rgba(${c0},.9)`, 3); }
   if (table) ring(table.x, table.y, TABLE_R, 'rgba(80,170,230,.18)', 'rgba(60,150,220,.75)', 2.5);
   if (target) ring(target.x, target.y, 11 + Math.sin(t / 150) * 2, null, 'rgba(60,140,70,.85)', 2.5);
 }
